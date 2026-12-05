@@ -8,7 +8,8 @@ import {
   type SessionState,
 } from '../engine';
 
-const STORAGE_KEY = 'beat-the-market:session:v1';
+const STORAGE_KEY = 'beat-the-market:session:v2';
+const LEGACY_STORAGE_KEYS = ['beat-the-market:session:v1'] as const;
 const CHANNEL_NAME = 'beat-the-market-sync';
 
 export type RealMarketStage = 'idle' | 'predictions' | 'move' | 'losses' | 'weights';
@@ -42,6 +43,9 @@ function loadPersistedSession(): SessionState {
     return createInitialSession();
   }
   try {
+    for (const legacyKey of LEGACY_STORAGE_KEYS) {
+      window.localStorage.removeItem(legacyKey);
+    }
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) {
       return createInitialSession();
