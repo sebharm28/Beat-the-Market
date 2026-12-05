@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { KEYBOARD_SHORTCUTS, MODERATOR_NOTES } from '../content/strings';
 import { getScoreboardRows, type RoundNumber, type ScreenId, type SessionState } from '../engine';
+import { MathText } from './MathFormula';
 import { Scoreboard } from './Scoreboard';
 
 interface ModeratorNotesDrawerProps {
@@ -34,7 +35,9 @@ export function ModeratorNotesDrawer({ screen, open, onClose }: ModeratorNotesDr
         {notes.map((line, i) => (
           <li key={i} className="flex gap-2">
             <span className="text-[#D29922]">•</span>
-            <span>{line}</span>
+            <span>
+              <MathText text={line} />
+            </span>
           </li>
         ))}
       </ul>

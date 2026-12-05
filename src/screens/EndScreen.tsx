@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MathFormula } from '../components/MathFormula';
 import { Scoreboard } from '../components/Scoreboard';
 import {
   exportScoreboardCsv,
@@ -147,10 +148,16 @@ export function EndScreen({ session, projector = false }: EndScreenProps) {
 
       <div className="rounded-xl border border-[#30363D] bg-[#161B22] p-5 text-sm text-[#9DA7B3]">
         <strong className="text-[#E6EDF3]">Takeaway:</strong> Deterministic play lets an adaptive
-        market force linear regret <span className="font-mono">R_T ≥ T/2</span> (Thm. 4.7).
-        Randomization combined with adaptive Exponential Weights (Alg. 4.8) achieves sublinear
-        regret <span className="font-mono">R_T ≤ √((T/2) ln N)</span> (Thm. 4.10) against any
-        sequence of market moves.
+        market force linear regret{' '}
+        <span className="text-[#E6EDF3]">
+          <MathFormula latex="R_T \ge T/2" />
+        </span>{' '}
+        (Thm. 4.7). Randomization combined with adaptive Exponential Weights (Alg. 4.8) achieves
+        sublinear regret{' '}
+        <span className="text-[#E6EDF3]">
+          <MathFormula latex="R_T \le \sqrt{(T/2)\ln N}" />
+        </span>{' '}
+        (Thm. 4.10) against any sequence of market moves.
       </div>
     </div>
   );

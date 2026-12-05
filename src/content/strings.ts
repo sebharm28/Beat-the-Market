@@ -72,7 +72,7 @@ export const APP_TEXT = {
     {
       num: '1',
       title: 'Place chips',
-      detail: 'Commit 10 chips across the three analysts to form your distribution p_t.',
+      detail: 'Commit 10 chips across the three analysts to form your distribution $p_t$.',
     },
     {
       num: '2',
@@ -119,12 +119,12 @@ export const MODERATOR_NOTES: Record<ScreenId, string[]> = {
     'Use keys 1/2/3 to place chips, Backspace to undo last chip, A for all-in, U/D for market move.',
   ],
   'round-summary': [
-    'Compare team loss against the best analyst in hindsight (L*_T) to highlight why regret can differ from raw loss.',
-    'After Round 1, ask: why did almost everyone end up with regret at least T/2?',
-    'After Round 3, compare the Exponential Weights regret against the theoretical bound sqrt((T/2) ln N).',
+    'Compare team loss against the best analyst in hindsight ($L_T^*$) to highlight why regret can differ from raw loss.',
+    'After Round 1, ask: why did almost everyone end up with regret at least $T/2$?',
+    'After Round 3, compare the Exponential Weights regret against the theoretical bound $\\sqrt{(T/2)\\ln N}$.',
   ],
   hedge: [
-    'The algorithm starts uniform (33.3% each) and multiplies wrong experts by exp(-eta) after each day.',
+    'The algorithm starts uniform (33.3% each) and multiplies wrong experts by $e^{-\\eta}$ after each day.',
     'Invite the audience to try to break the algorithm by choosing UP or DOWN.',
     'Point out how weights shift smoothly away from losing experts without ever dropping to zero.',
   ],
@@ -175,9 +175,9 @@ export function buildDebriefQuestions(state: SessionState): DebriefQuestionData[
     const sample = worstCaseHit ?? r1Teams[0]!;
     const subT = T;
     if (sample.alwaysWrong) {
-      q1Quote = `In Round 1, ${sample.team.name} had loss ${formatTenths(sample.tr.cumTeamLossTenths)}, best analyst ${formatTenths(sample.best)}, giving R_${subT} = ${formatTenths(sample.regret)} (≥ ${halfT}).`;
+      q1Quote = `In Round 1, ${sample.team.name} had loss ${formatTenths(sample.tr.cumTeamLossTenths)}, best analyst ${formatTenths(sample.best)}, giving $R_{${subT}} = ${formatTenths(sample.regret)} \\ge ${halfT}$.`;
     } else {
-      q1Quote = `In Round 1, ${sample.team.name} finished with loss ${formatTenths(sample.tr.cumTeamLossTenths)}, best analyst ${formatTenths(sample.best)}, R_${subT} = ${formatTenths(sample.regret)}. Because the human market did not move against them every day, they beat the worst case — against an adversarial market they would suffer loss ${T}.0 and R_${subT} ≥ ${halfT}.`;
+      q1Quote = `In Round 1, ${sample.team.name} finished with loss ${formatTenths(sample.tr.cumTeamLossTenths)}, best analyst ${formatTenths(sample.best)}, $R_{${subT}} = ${formatTenths(sample.regret)}$. Because the human market did not move against them every day, they beat the worst case — against an adversarial market they would suffer loss $${T}.0$ and $R_{${subT}} \\ge ${halfT}$.`;
     }
   }
 
@@ -195,7 +195,7 @@ export function buildDebriefQuestions(state: SessionState): DebriefQuestionData[
   let q2Quote: string | null = null;
   if (r2Teams.length > 0) {
     const bestR2 = [...r2Teams].sort((a, b) => a.regret - b.regret)[0]!;
-    q2Quote = `In Round 2, ${bestR2.team.name} achieved R_${T} = ${formatTenths(bestR2.regret)} (loss ${formatTenths(bestR2.tr.cumTeamLossTenths)}, best analyst ${formatTenths(bestR2.best)}) by adapting their chip split across days.`;
+    q2Quote = `In Round 2, ${bestR2.team.name} achieved $R_{${T}} = ${formatTenths(bestR2.regret)}$ (loss $${formatTenths(bestR2.tr.cumTeamLossTenths)}$, best analyst $${formatTenths(bestR2.best)}$) by adapting their chip split across days.`;
   }
 
   // Q3 scan session for a real pair where higher loss had lower regret!
@@ -222,7 +222,7 @@ export function buildDebriefQuestions(state: SessionState): DebriefQuestionData[
       const a = allEntries[i]!;
       const b = allEntries[j]!;
       if (a.loss > b.loss && a.regret < b.regret) {
-        q3Quote = `From this session: ${a.label} had a larger loss (${formatTenths(a.loss)}, best analyst ${formatTenths(a.best)}) yet smaller regret R_${T} = ${formatTenths(a.regret)} than ${b.label} (loss ${formatTenths(b.loss)}, best analyst ${formatTenths(b.best)}, R_${T} = ${formatTenths(b.regret)}).`;
+        q3Quote = `From this session: ${a.label} had a larger loss ($${formatTenths(a.loss)}$, best analyst $${formatTenths(a.best)}$) yet smaller regret $R_{${T}} = ${formatTenths(a.regret)}$ than ${b.label} (loss $${formatTenths(b.loss)}$, best analyst $${formatTenths(b.best)}$, $R_{${T}} = ${formatTenths(b.regret)}$).`;
         break outer;
       }
     }
@@ -232,7 +232,7 @@ export function buildDebriefQuestions(state: SessionState): DebriefQuestionData[
   let q4Quote: string | null = null;
   if (state.config.enableRound3 && state.round3.history.length > 0) {
     const last = state.round3.history[state.round3.history.length - 1]!;
-    q4Quote = `In Round 3, Exponential Weights achieved loss ${formatFloat(last.cumLoss, 2)}, best analyst ${formatFloat(last.bestAnalystLoss, 1)}, and regret R_${T} = ${formatFloat(last.regret, 2)} ≤ ${formatFloat(state.round3.bound, 2)} (theoretical bound).`;
+    q4Quote = `In Round 3, Exponential Weights achieved loss $${formatFloat(last.cumLoss, 2)}$, best analyst $${formatFloat(last.bestAnalystLoss, 1)}$, and regret $R_{${T}} = ${formatFloat(last.regret, 2)} \\le ${formatFloat(state.round3.bound, 2)}$ (theoretical bound).`;
   }
 
   return [
@@ -245,9 +245,9 @@ export function buildDebriefQuestions(state: SessionState): DebriefQuestionData[
       formulaLatex: `\\hat{L}_T = T,\\quad L_T(\\text{Bull}) + L_T(\\text{Bear}) = T \\implies L_T^* \\le \\frac{T}{2} \\implies R_T \\ge \\frac{T}{2}`,
       liveQuote: q1Quote,
       detailPoints: [
-        'Bull and Bear always disagree, so their combined losses equal exactly T.',
-        `Therefore the better of Bull and Bear loses at most T/2 (${halfT} for T = ${T}).`,
-        'Any deterministic learner suffers linear regret R_T ≥ T/2 against an adaptive adversary (Thm. 4.7).',
+        'Bull and Bear always disagree, so their combined losses equal exactly $T$.',
+        `Therefore the better of Bull and Bear loses at most $T/2$ ($${halfT}$ for $T = ${T}$).`,
+        'Any deterministic learner suffers linear regret $R_T \\ge T/2$ against an adaptive adversary (Thm. 4.7).',
       ],
     },
     {
@@ -259,8 +259,8 @@ export function buildDebriefQuestions(state: SessionState): DebriefQuestionData[
       formulaLatex: `p_t = (0.5, 0.5, 0),\\; T\\text{ UP days} \\implies \\hat{L}_T = \\frac{T}{2},\\; L_T^* = 0 \\implies R_T = \\frac{T}{2}`,
       liveQuote: q2Quote,
       detailPoints: [
-        `A fixed 50/50 split on Bull and Bear against ${T} UP days incurs loss ${halfT}, while Bull loses 0.`,
-        `That still gives R_${T} = ${halfT} — no better than Round 1's worst case.`,
+        `A fixed 50/50 split on Bull and Bear against $${T}$ UP days incurs loss $${halfT}$, while Bull loses $0$.`,
+        `That still gives $R_{${T}} = ${halfT}$ — no better than Round 1's worst case.`,
         'Randomization prevents single-day ambush, but adaptation is required for sublinear regret.',
       ],
     },
@@ -273,8 +273,8 @@ export function buildDebriefQuestions(state: SessionState): DebriefQuestionData[
       formulaLatex: `\\hat{L}_4 = 3,\\; L_4^* = 2 \\Rightarrow R_4 = 1 \\quad<\\quad \\hat{L}_4 = 2,\\; L_4^* = 0 \\Rightarrow R_4 = 2`,
       liveQuote: q3Quote,
       detailPoints: [
-        'On a volatile market where every analyst makes mistakes (L*_4 = 2), losing 3 gives R_4 = 1.',
-        'On a clean one-sided market (L*_4 = 0), losing 2 gives a worse regret R_4 = 2.',
+        'On a volatile market where every analyst makes mistakes ($L_4^* = 2$), losing $3$ gives $R_4 = 1$.',
+        'On a clean one-sided market ($L_4^* = 0$), losing $2$ gives a worse regret $R_4 = 2$.',
         'Small regret means you tracked the best available expert — even when the market itself is hard to predict.',
       ],
     },
@@ -287,8 +287,8 @@ export function buildDebriefQuestions(state: SessionState): DebriefQuestionData[
       formulaLatex: `w_{t+1}(i) = w_t(i)\\,e^{-\\eta\\,\\ell_t(i)},\\quad \\eta = \\sqrt{\\frac{8\\ln N}{T}},\\quad R_T \\le \\sqrt{\\frac{T}{2}\\ln N}`,
       liveQuote: q4Quote,
       detailPoints: [
-        `For N = 3 experts and T = ${T} days, the theoretical bound is √((${T}/2) ln 3) ≈ ${formatFloat(Math.sqrt((T / 2) * Math.log(3)), 2)}.`,
-        'Regret grows as O(√T) instead of O(T), so average regret R_T / T vanishes as T grows (Thm. 4.10).',
+        `For $N = 3$ experts and $T = ${T}$ days, the theoretical bound is $\\sqrt{(${T}/2)\\ln 3} \\approx ${formatFloat(Math.sqrt((T / 2) * Math.log(3)), 2)}$.`,
+        'Regret grows as $O(\\sqrt{T})$ instead of $O(T)$, so average regret $R_T / T$ vanishes as $T$ grows (Thm. 4.10).',
         'No analyst weight ever hits zero, keeping the learner able to recover if the market regime flips.',
       ],
     },

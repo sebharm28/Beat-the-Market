@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { useMemo } from 'react';
-import { MathFormula } from '../components/MathFormula';
+import { MathFormula, MathText } from '../components/MathFormula';
 import { buildDebriefQuestions } from '../content/strings';
 import type { SessionState } from '../engine';
 import { useGameStore } from '../store/useGameStore';
@@ -105,12 +105,14 @@ export function DebriefScreen({ session, projector = false }: DebriefScreenProps
             {current.liveQuote && (
               <div
                 data-testid="debrief-live-quote"
-                className="rounded-xl border border-[#00C46A]/50 bg-[#0E3B2B]/50 px-5 py-3.5 font-mono text-[#E6EDF3]"
+                className="rounded-xl border border-[#00C46A]/50 bg-[#0E3B2B]/50 px-5 py-3.5 text-[#E6EDF3]"
               >
-                <div className="mb-1 text-xs uppercase tracking-wider text-[#00C46A]">
+                <div className="mb-1 font-mono text-xs uppercase tracking-wider text-[#00C46A]">
                   From Today&apos;s Session
                 </div>
-                <div className={projector ? 'text-2xl' : 'text-base'}>{current.liveQuote}</div>
+                <div className={projector ? 'text-2xl' : 'text-base'}>
+                  <MathText text={current.liveQuote} />
+                </div>
               </div>
             )}
 
@@ -118,7 +120,9 @@ export function DebriefScreen({ session, projector = false }: DebriefScreenProps
               {current.detailPoints.map((pt, i) => (
                 <li key={i} className="flex gap-2.5">
                   <span className="text-[#00C46A]">▸</span>
-                  <span>{pt}</span>
+                  <span>
+                    <MathText text={pt} />
+                  </span>
                 </li>
               ))}
             </ul>

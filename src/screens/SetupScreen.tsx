@@ -1,17 +1,14 @@
 import { useState, type ChangeEvent } from 'react';
+import { RealMarketMenu } from '../components/RealMarketMenu';
 import { APP_TEXT } from '../content/strings';
 import {
   createDefaultTeam,
-  createSyntheticInstruments,
-  evaluateRealMarketSeries,
   generateRandomSeed,
   MAX_DAYS,
   MAX_TEAMS,
   MIN_DAYS,
   MIN_TEAMS,
-  parsePriceCsv,
   type AiStrategy,
-  type InstrumentConfig,
   type MarketMode,
   type SessionExport,
   type SessionState,
@@ -32,7 +29,6 @@ const STRATEGIES: { value: AiStrategy; label: string }[] = [
 export function SetupScreen({ session, projector = false }: SetupScreenProps) {
   const dispatch = useGameStore((s) => s.dispatch);
   const importSession = useGameStore((s) => s.importSession);
-  const [csvErrors, setCsvErrors] = useState<Record<number, string>>({});
   const [importError, setImportError] = useState<string | null>(null);
 
   if (projector) {
@@ -75,53 +71,6 @@ export function SetupScreen({ session, projector = false }: SetupScreenProps) {
   const setAllTeamsMode = (mode: MarketMode) => {
     const next = config.teams.map((t) => ({ ...t, marketMode: mode }));
     dispatch({ type: 'UPDATE_CONFIG', config: { teams: next } });
-  };
-
-  const handleCsvUpload = async (slotIdx: number, e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const text = await file.text();
-      const { points } = parsePriceCsv(text);
-      const baseName = file.name.replace(/\.csv$/i, '').replace(/[_-]+/g, ' ');
-      const existing = instruments[slotIdx];
-      const updatedInst: InstrumentConfig = {
-        id: existing?.id ?? `custom-${slotIdx + 1}`,
-        name: baseName || `Instrument ${slotIdx + 1}`,
-        currency: existing?.currency ?? 'USD',
-        source: `Imported CSV (${file.name})`,
-        isSynthetic: false,
-        points,
-      };
-      const nextList = [...instruments];
-      nextList[slotIdx] = updatedInst;
-      dispatch({ type: 'SET_INSTRUMENTS', instruments: nextList });
-      setCsvErrors((prev) => {
-        const copy = { ...prev };
-        delete copy[slotIdx];
-        return copy;
-      });
-    } catch (err) {
-      setCsvErrors((prev) => ({
-        ...prev,
-        [slotIdx]: err instanceof Error ? err.message : 'Failed to parse CSV file.',
-      }));
-    } finally {
-      e.target.value = '';
-    }
-  };
-
-  const updateInstrumentMeta = (
-    slotIdx: number,
-    patch: Partial<Pick<InstrumentConfig, 'name' | 'currency' | 'source'>>,
-  ) => {
-    const next = instruments.map((inst, i) => (i === slotIdx ? { ...inst, ...patch } : inst));
-    dispatch({ type: 'SET_INSTRUMENTS', instruments: next });
-  };
-
-  const resetSyntheticInstruments = () => {
-    dispatch({ type: 'SET_INSTRUMENTS', instruments: createSyntheticInstruments() });
-    setCsvErrors({});
   };
 
   const handleImportSessionJson = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -465,111 +414,12 @@ export function SetupScreen({ session, projector = false }: SetupScreenProps) {
         </section>
       </div>
 
-      {/* Real Market CSV Import Panel */}
+      {/* Real Market Dataset Menu */}
       {config.enableRealMarket && (
-        <section className="rounded-xl border border-[#30363D] bg-[#161B22] p-5">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-lg font-bold text-[#E6EDF3]">
-                Real Market Price Series (up to 3 instruments)
-              </h2>
-              <p className="text-xs text-[#9DA7B3]">
-                Upload CSV files with <code className="font-mono">date</code> and{' '}
-                <code className="font-mono">close</code> columns (YYYY-MM-DD or &quot;Dec 4,
-                2026&quot;). Built-in synthetic samples are preloaded.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={resetSyntheticInstruments}
-              className="rounded-md border border-[#30363D] bg-[#0D1117] px-3 py-1.5 text-xs text-[#9DA7B3] hover:text-[#E6EDF3]"
-            >
-              Restore Synthetic Samples
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {instruments.map((inst, idx) => {
-              const summary = evaluateRealMarketSeries(inst);
-              return (
-                <div
-                  key={inst.id}
-                  className="flex flex-col justify-between rounded-lg border border-[#30363D] bg-[#0D1117] p-3.5"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs text-[#9DA7B3]">
-                        Instrument #{idx + 1}
-                      </span>
-                      {inst.isSynthetic ? (
-                        <span className="rounded bg-[#47380B] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#D29922]">
-                          synthetic data
-                        </span>
-                      ) : (
-                        <span className="rounded bg-[#0E3B2B] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#00C46A]">
-                          CSV imported
-                        </span>
-                      )}
-                    </div>
-
-                    <input
-                      type="text"
-                      value={inst.name}
-                      onChange={(e) => updateInstrumentMeta(idx, { name: e.target.value })}
-                      aria-label={`Instrument ${idx + 1} name`}
-                      className="w-full rounded border border-[#30363D] bg-[#161B22] px-2.5 py-1 text-sm font-semibold text-[#E6EDF3]"
-                    />
-                    <div className="grid grid-cols-2 gap-2">
-                      <input
-                        type="text"
-                        value={inst.currency}
-                        onChange={(e) => updateInstrumentMeta(idx, { currency: e.target.value })}
-                        aria-label={`Instrument ${idx + 1} currency`}
-                        placeholder="Currency"
-                        className="rounded border border-[#30363D] bg-[#161B22] px-2 py-1 font-mono text-xs text-[#E6EDF3]"
-                      />
-                      <input
-                        type="text"
-                        value={inst.source}
-                        onChange={(e) => updateInstrumentMeta(idx, { source: e.target.value })}
-                        aria-label={`Instrument ${idx + 1} source`}
-                        placeholder="Source"
-                        className="rounded border border-[#30363D] bg-[#161B22] px-2 py-1 text-xs text-[#E6EDF3]"
-                      />
-                    </div>
-
-                    <div className="rounded bg-[#161B22] px-2.5 py-1.5 font-mono text-xs text-[#9DA7B3]">
-                      <div>
-                        {summary.startDate} → {summary.endDate}
-                      </div>
-                      <div className="mt-0.5 flex gap-3">
-                        <span>T = {summary.totalDays}</span>
-                        <span className="text-[#00C46A]">▲ {summary.upDays}</span>
-                        <span className="text-[#F85149]">▼ {summary.downDays}</span>
-                      </div>
-                    </div>
-
-                    {csvErrors[idx] && (
-                      <div className="rounded border border-[#F85149]/50 bg-[#4A1A1E] px-2.5 py-1.5 text-xs text-[#F85149]">
-                        {csvErrors[idx]}
-                      </div>
-                    )}
-                  </div>
-
-                  <label className="mt-3 block cursor-pointer rounded-md border border-[#30363D] bg-[#161B22] px-3 py-1.5 text-center text-xs font-semibold text-[#E6EDF3] hover:border-[#00C46A] hover:text-[#00C46A]">
-                    Import CSV...
-                    <input
-                      type="file"
-                      accept=".csv,text/csv"
-                      onChange={(e) => handleCsvUpload(idx, e)}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+        <RealMarketMenu
+          instruments={instruments}
+          onChangeInstruments={(next) => dispatch({ type: 'SET_INSTRUMENTS', instruments: next })}
+        />
       )}
     </div>
   );

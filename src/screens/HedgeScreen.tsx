@@ -97,10 +97,12 @@ export function HedgeScreen({ session, projector = false }: HedgeScreenProps) {
 
         <div className="flex flex-wrap items-center gap-4 font-mono text-sm text-[#9DA7B3]">
           <span>
-            η = <strong className="text-[#E6EDF3]">{formatFloat(hedge.eta, 3)}</strong>
+            <MathFormula latex="\eta =" />{' '}
+            <strong className="text-[#E6EDF3]">{formatFloat(hedge.eta, 3)}</strong>
           </span>
           <span>
-            Bound = <strong className="text-[#D29922]">≤ {formatFloat(hedge.bound, 2)}</strong>
+            Bound <MathFormula latex="\le" />{' '}
+            <strong className="text-[#D29922]">{formatFloat(hedge.bound, 2)}</strong>
           </span>
           <div className="hidden items-center gap-1.5 sm:flex">
             {Array.from({ length: hedge.totalDays }).map((_, i) => {
@@ -147,7 +149,7 @@ export function HedgeScreen({ session, projector = false }: HedgeScreenProps) {
           <div>
             <div className="mb-1 flex items-center justify-between">
               <h2 className={`font-bold text-[#E6EDF3] ${projector ? 'text-2xl' : 'text-lg'}`}>
-                Algorithm Weights p_t
+                Algorithm Weights <MathFormula latex="p_t" />
               </h2>
               <span className="font-mono text-xs text-[#D29922]">Alg. 4.8</span>
             </div>
@@ -209,9 +211,13 @@ export function HedgeScreen({ session, projector = false }: HedgeScreenProps) {
                       />
                     </div>
                     <div className="mt-1 flex justify-between font-mono text-[11px] text-[#9DA7B3]">
-                      <span>w = {shownWeights[id].toFixed(3)}</span>
+                      <span>
+                        <MathFormula latex="w =" /> {shownWeights[id].toFixed(3)}
+                      </span>
                       {latestRecord && latestRecord.analystLosses[id] === 1 && (
-                        <span className="text-[#F85149]">× e^(−η) penalty</span>
+                        <span className="text-[#F85149]">
+                          <MathFormula latex="\times e^{-\eta}" /> penalty
+                        </span>
                       )}
                     </div>
                   </div>
@@ -245,7 +251,9 @@ export function HedgeScreen({ session, projector = false }: HedgeScreenProps) {
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#30363D] bg-[#161B22] p-4">
         <div className="flex flex-wrap items-center gap-6">
           <div>
-            <div className="text-xs uppercase tracking-wider text-[#9DA7B3]">Algorithm Loss L̂</div>
+            <div className="text-xs uppercase tracking-wider text-[#9DA7B3]">
+              Algorithm Loss <MathFormula latex="\hat{L}" />
+            </div>
             <div
               className={`font-mono font-bold tabular-nums text-[#E6EDF3] ${projector ? 'text-4xl' : 'text-2xl'}`}
             >
@@ -253,7 +261,9 @@ export function HedgeScreen({ session, projector = false }: HedgeScreenProps) {
             </div>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wider text-[#9DA7B3]">Best Analyst L*</div>
+            <div className="text-xs uppercase tracking-wider text-[#9DA7B3]">
+              Best Analyst <MathFormula latex="L^*" />
+            </div>
             <div
               className={`font-mono font-bold tabular-nums text-[#9DA7B3] ${projector ? 'text-4xl' : 'text-2xl'}`}
             >
@@ -261,7 +271,9 @@ export function HedgeScreen({ session, projector = false }: HedgeScreenProps) {
             </div>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wider text-[#9DA7B3]">Regret R_t</div>
+            <div className="text-xs uppercase tracking-wider text-[#9DA7B3]">
+              Regret <MathFormula latex="R_t" />
+            </div>
             <div
               data-testid="hedge-regret"
               className={`font-mono font-bold tabular-nums ${projector ? 'text-5xl' : 'text-3xl'} ${

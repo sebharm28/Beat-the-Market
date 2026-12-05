@@ -43,6 +43,21 @@ For local development with hot reload, run `pnpm dev`.
   - **Round 3 ("Let the Algorithm Play")**: Exponential Weights plays $T$ days against the audience or AI and compares its regret with the theoretical upper bound.
   - **Real Market Replay**: Exponential Weights runs on up to 3 historical (or built-in synthetic) daily closing price series (`date,close` CSVs, supporting `YYYY-MM-DD` and `"Dec 4, 2026"` dates in any row order; unchanged days skipped).
 
+## Fetching Real Market CSVs (`scripts/fetch_market_csv.py`)
+
+Real price CSVs are stored locally in `data/markets/` (gitignored so real market data is never committed). You can either use the **Real Market Datasets** menu directly inside Setup (to pick CSVs from `data/markets/`, fetch new ones by ISIN/WKN, or generate synthetic series) or run the zero-dependency Python 3 script from the terminal:
+
+```bash
+# Interactive prompt (asks for ISIN/WKN, start date, end date defaulting to today)
+python3 scripts/fetch_market_csv.py
+
+# Or non-interactive CLI
+python3 scripts/fetch_market_csv.py --id IE00B4L5Y983 --start 2025-12-31
+python3 scripts/fetch_market_csv.py --id 870747 --start 2025-12-31 --end 2026-12-05
+```
+
+Files are saved as `data/markets/YYYY-MM-DD_HHMMSS_<SHAREID>.csv` with the resolved official instrument name, currency, ticker, and daily closing prices.
+
 ## The Math
 
 In each round $t = 1, \dots, T$ with $N = 3$ experts, the learner chooses a distribution $p_t \in \Delta_N$ and an **adaptive adversary** (Def. 4.2) chooses losses $\ell_t \in \{0, 1\}^N$ after seeing $p_t$. The learner incurs expected loss $\hat\ell_t = p_t^\top \ell_t$ and cumulative loss $\hat L_T = \sum_{t=1}^T \hat\ell_t$, while expert $i$ incurs $L_T(i) = \sum_{t=1}^T \ell_t(i)$. **Regret** (Def. 4.1) compares the learner with the best single expert in hindsight:

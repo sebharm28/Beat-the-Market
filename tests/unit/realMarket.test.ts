@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  createSyntheticInstrument,
   createSyntheticInstruments,
   evaluateRealMarketSeries,
   HEDGE_TOLERANCE,
@@ -43,6 +44,20 @@ describe('Real Market CSV parsing', () => {
       { date: '2026-12-03', close: 109.5 },
       { date: '2026-12-04', close: 110.25 },
     ]);
+
+    const csvWithMeta = [
+      'date,close,name,currency,identifier,symbol,source',
+      '2026-01-02,100.5,Microsoft Corporation,USD,870747,MSFT,"Yahoo Finance (NasdaqGS, MSFT)"',
+      '2026-01-03,102.0,Microsoft Corporation,USD,870747,MSFT,"Yahoo Finance (NasdaqGS, MSFT)"',
+    ].join('\n');
+    const parsedMeta = parsePriceCsv(csvWithMeta);
+    expect(parsedMeta.meta).toEqual({
+      name: 'Microsoft Corporation',
+      currency: 'USD',
+      identifier: '870747',
+      symbol: 'MSFT',
+      source: 'Yahoo Finance (NasdaqGS, MSFT)',
+    });
   });
 
   it('rejects invalid CSV files with clear error messages', () => {
@@ -139,5 +154,17 @@ describe('Real Market evaluation & synthetic datasets', () => {
     expect(falling!.downDays).toBeGreaterThan(falling!.upDays + 10);
     // Sideways has both up and down days well represented
     expect(Math.abs(sideways!.upDays - sideways!.downDays)).toBeLessThan(20);
+
+    // Custom on-demand synthetic generator
+    const custom = createSyntheticInstrument({
+      regime: 'falling',
+      name: 'Custom Bearish',
+      days: 60,
+      seed: 7777,
+    });
+    const customEval = evaluateRealMarketSeries(custom);
+    expect(custom.name).toBe('Custom Bearish');
+    expect(custom.isSynthetic).toBe(true);
+    expect(customEval.finalRegret).toBeLessThanOrEqual(customEval.bound + HEDGE_TOLERANCE);
   });
 });

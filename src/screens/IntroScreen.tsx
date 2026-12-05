@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { AnalystCard } from '../components/AnalystCard';
+import { MathFormula, MathText } from '../components/MathFormula';
 import { APP_TEXT } from '../content/strings';
 import { ANALYST_IDS, getAllPredictions, type SessionState } from '../engine';
 import { useGameStore } from '../store/useGameStore';
@@ -83,8 +84,11 @@ export function IntroScreen({ session, projector = false }: IntroScreenProps) {
             {APP_TEXT.setupHeading}
           </h1>
         </div>
-        <div className="rounded-lg border border-[#30363D] bg-[#161B22] px-4 py-2 font-mono text-sm text-[#9DA7B3]">
-          Goal: minimize regret <span className="font-bold text-[#E6EDF3]">R_T = L̂_T − L*_T</span>
+        <div className="rounded-lg border border-[#30363D] bg-[#161B22] px-4 py-2 text-sm text-[#9DA7B3]">
+          Goal: minimize regret{' '}
+          <span className="font-bold text-[#E6EDF3]">
+            <MathFormula latex="R_T = \hat{L}_T - L_T^*" />
+          </span>
         </div>
       </div>
 
@@ -111,7 +115,9 @@ export function IntroScreen({ session, projector = false }: IntroScreenProps) {
                   {step.title}
                 </h3>
               </div>
-              <p className={`text-[#9DA7B3] ${projector ? 'text-xl' : 'text-sm'}`}>{step.detail}</p>
+              <p className={`text-[#9DA7B3] ${projector ? 'text-xl' : 'text-sm'}`}>
+                <MathText text={step.detail} />
+              </p>
             </div>
           ))}
         </div>

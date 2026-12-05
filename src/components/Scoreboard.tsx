@@ -1,5 +1,6 @@
 import { formatFloat, type ScoreboardRow } from '../engine';
 import { TrophyIcon } from './Icons';
+import { MathFormula } from './MathFormula';
 import { RegretChart } from './RegretChart';
 
 interface ScoreboardProps {
@@ -36,12 +37,18 @@ export function Scoreboard({ rows, totalDays, title, projector = false }: Scoreb
             <tr className="border-b border-[#30363D] bg-[#0D1117]/70 text-xs uppercase tracking-wider text-[#9DA7B3]">
               <th className="px-4 py-3">Rank</th>
               <th className="px-4 py-3">Team</th>
-              <th className="px-4 py-3 text-right">Loss L̂</th>
+              <th className="px-4 py-3 text-right">
+                Loss <MathFormula latex="\hat{L}" />
+              </th>
               <th className="px-4 py-3 text-right text-[#00C46A]">▲ Bull</th>
               <th className="px-4 py-3 text-right text-[#F85149]">▼ Bear</th>
               <th className="px-4 py-3 text-right text-[#D29922]">≈ Trend</th>
-              <th className="px-4 py-3 text-right">Best L*</th>
-              <th className="px-4 py-3 text-right">Regret R</th>
+              <th className="px-4 py-3 text-right">
+                Best <MathFormula latex="L^*" />
+              </th>
+              <th className="px-4 py-3 text-right">
+                Regret <MathFormula latex="R" />
+              </th>
               <th className="px-4 py-3 text-center">Trend</th>
             </tr>
           </thead>

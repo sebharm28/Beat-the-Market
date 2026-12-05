@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircleIcon, PauseIcon, PlayIcon, XCircleIcon } from '../components/Icons';
+import { MathFormula } from '../components/MathFormula';
 import { ANALYST_META, APP_TEXT } from '../content/strings';
 import {
   ANALYST_IDS,
@@ -373,10 +374,16 @@ export function RealMarketScreen({ session, projector = false }: RealMarketScree
                   <th className="px-4 py-3 text-right">Days T</th>
                   <th className="px-4 py-3 text-right text-[#00C46A]">▲ Up</th>
                   <th className="px-4 py-3 text-right text-[#F85149]">▼ Down</th>
-                  <th className="px-4 py-3">Final Weights p_T</th>
+                  <th className="px-4 py-3">
+                    Final Weights <MathFormula latex="p_T" />
+                  </th>
                   <th className="px-4 py-3">Best Expert</th>
-                  <th className="px-4 py-3 text-right">Alg. Loss L̂_T</th>
-                  <th className="px-4 py-3 text-right">Regret R_T</th>
+                  <th className="px-4 py-3 text-right">
+                    Alg. Loss <MathFormula latex="\hat{L}_T" />
+                  </th>
+                  <th className="px-4 py-3 text-right">
+                    Regret <MathFormula latex="R_T" />
+                  </th>
                   <th className="px-4 py-3 text-right">Bound</th>
                 </tr>
               </thead>
@@ -525,7 +532,7 @@ export function RealMarketScreen({ session, projector = false }: RealMarketScree
             <div className="rounded-xl border border-[#30363D] bg-[#161B22] p-4">
               <div className="mb-1 flex items-center justify-between text-xs text-[#9DA7B3]">
                 <span className="font-semibold uppercase tracking-wider text-[#E6EDF3]">
-                  Expert Weights p_t(i) Over Time
+                  Expert Weights <MathFormula latex="p_t(i)" /> Over Time
                 </span>
                 <div className="flex gap-3 font-mono">
                   <span className="text-[#00C46A]">▲ Bull</span>
@@ -606,7 +613,7 @@ export function RealMarketScreen({ session, projector = false }: RealMarketScree
             <div>
               <div className="mb-1 flex items-center justify-between">
                 <h2 className={`font-bold text-[#E6EDF3] ${projector ? 'text-2xl' : 'text-lg'}`}>
-                  Current Weights p_t
+                  Current Weights <MathFormula latex="p_t" />
                 </h2>
                 {stage !== 'idle' && currentStep && (
                   <span className="rounded bg-[#0D1117] px-2 py-0.5 font-mono text-[11px] uppercase text-[#D29922]">
@@ -615,7 +622,8 @@ export function RealMarketScreen({ session, projector = false }: RealMarketScree
                 )}
               </div>
               <p className="mb-5 text-xs text-[#9DA7B3]">
-                η = {formatFloat(series.eta, 3)} · T = {series.totalDays} evaluated days
+                <MathFormula latex={`\\eta = ${formatFloat(series.eta, 3)}`} /> ·{' '}
+                <MathFormula latex={`T = ${series.totalDays}`} /> evaluated days
                 {series.skippedDays > 0 ? ` (${series.skippedDays} unchanged skipped)` : ''}
               </p>
 
@@ -824,7 +832,9 @@ export function RealMarketScreen({ session, projector = false }: RealMarketScree
 
         <div className="flex items-center gap-6">
           <div>
-            <div className="text-xs uppercase tracking-wider text-[#9DA7B3]">Regret R_t</div>
+            <div className="text-xs uppercase tracking-wider text-[#9DA7B3]">
+              Regret <MathFormula latex="R_t" />
+            </div>
             <div
               data-testid="real-market-regret"
               className="font-mono text-3xl font-bold tabular-nums text-[#00C46A]"
@@ -834,7 +844,7 @@ export function RealMarketScreen({ session, projector = false }: RealMarketScree
           </div>
           <div>
             <div className="text-xs uppercase tracking-wider text-[#9DA7B3]">
-              Bound √((T/2) ln 3)
+              Bound <MathFormula latex="\sqrt{(T/2)\ln 3}" />
             </div>
             <div className="font-mono text-3xl font-bold tabular-nums text-[#D29922]">
               ≤ {formatFloat(series.bound, 2)}

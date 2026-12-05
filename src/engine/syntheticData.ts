@@ -1,5 +1,7 @@
-import { mulberry32 } from './rng';
+import { generateRandomSeed, mulberry32 } from './rng';
 import type { InstrumentConfig, PricePoint } from './types';
+
+export type SyntheticRegime = 'rising' | 'falling' | 'sideways';
 
 function nextTradingDates(startIso: string, count: number): string[] {
   const dates: string[] = [];
@@ -21,9 +23,10 @@ function generateSeries(
   seed: number,
   startPrice: number,
   count: number,
+  startIso: string,
   stepFn: (dayIndex: number, rng: () => number, prevReturn: number) => number,
 ): PricePoint[] {
-  const dates = nextTradingDates('2025-12-31', count);
+  const dates = nextTradingDates(startIso, count);
   const rng = mulberry32(seed);
   const points: PricePoint[] = [];
   let price = startPrice;
@@ -40,56 +43,89 @@ function generateSeries(
   return points;
 }
 
+export interface CreateSyntheticOptions {
+  regime: SyntheticRegime;
+  name?: string;
+  currency?: string;
+  days?: number;
+  seed?: number;
+  startDate?: string;
+}
+
+export function createSyntheticInstrument(opts: CreateSyntheticOptions): InstrumentConfig {
+  const seed = opts.seed !== undefined ? opts.seed >>> 0 : generateRandomSeed();
+  const count = Math.min(260, Math.max(10, Math.round(opts.days ?? 90)));
+  const startDate = opts.startDate ?? '2025-12-31';
+
+  const defaults: Record<
+    SyntheticRegime,
+    { label: string; startPrice: number; stepFn: (i: number, rng: () => number) => number }
+  > = {
+    rising: {
+      label: 'Synthetic Rising Market',
+      startPrice: 112.4,
+      stepFn: (_i, rng) => {
+        const isUp = rng() < 0.65;
+        const mag = 0.003 + rng() * 0.011;
+        return isUp ? mag : -mag * 0.85;
+      },
+    },
+    falling: {
+      label: 'Synthetic Falling Market',
+      startPrice: 76.8,
+      stepFn: (_i, rng) => {
+        const isDown = rng() < 0.65;
+        const mag = 0.004 + rng() * 0.014;
+        return isDown ? -mag : mag * 0.85;
+      },
+    },
+    sideways: {
+      label: 'Synthetic Sideways Swings',
+      startPrice: 420.0,
+      stepFn: (i, rng) => {
+        const cyclePhase = Math.sin((i / 14) * Math.PI);
+        const upProb = cyclePhase >= 0 ? 0.66 : 0.34;
+        const isUp = rng() < upProb;
+        const mag = 0.006 + rng() * 0.018;
+        return isUp ? mag : -mag;
+      },
+    },
+  };
+
+  const preset = defaults[opts.regime];
+  const points = generateSeries(seed, preset.startPrice, count, startDate, (i, rng) =>
+    preset.stepFn(i, rng),
+  );
+
+  return {
+    id: `synth-${opts.regime}-${seed}`,
+    name: opts.name?.trim() || preset.label,
+    currency: opts.currency?.trim() || 'USD',
+    source: `Synthetic sample (${opts.regime}, seed ${seed})`,
+    isSynthetic: true,
+    points,
+  };
+}
+
 export function createSyntheticInstruments(): InstrumentConfig[] {
-  // 1. Rising market: clearly more up days (~64% up)
-  const risingPoints = generateSeries(10101, 112.4, 90, (_i, rng) => {
-    const u = rng();
-    const isUp = u < 0.65;
-    const mag = 0.003 + rng() * 0.011;
-    return isUp ? mag : -mag * 0.85;
-  });
-
-  // 2. Falling market: clearly more down days (~65% down)
-  const fallingPoints = generateSeries(20202, 76.8, 90, (_i, rng) => {
-    const u = rng();
-    const isDown = u < 0.65;
-    const mag = 0.004 + rng() * 0.014;
-    return isDown ? -mag : mag * 0.85;
-  });
-
-  // 3. Sideways market with large swings (multi-day runs up and down)
-  const sidewaysPoints = generateSeries(30303, 420.0, 90, (i, rng) => {
-    const cyclePhase = Math.sin((i / 14) * Math.PI);
-    const upProb = cyclePhase >= 0 ? 0.66 : 0.34;
-    const isUp = rng() < upProb;
-    const mag = 0.006 + rng() * 0.018;
-    return isUp ? mag : -mag;
-  });
-
   return [
-    {
-      id: 'synth-rising',
+    createSyntheticInstrument({
+      regime: 'rising',
       name: 'MSCI World ETF (Synthetic)',
-      currency: 'USD',
-      source: 'Built-in synthetic sample',
-      isSynthetic: true,
-      points: risingPoints,
-    },
-    {
-      id: 'synth-falling',
+      seed: 10101,
+      days: 90,
+    }),
+    createSyntheticInstrument({
+      regime: 'falling',
       name: 'Nike (Synthetic)',
-      currency: 'USD',
-      source: 'Built-in synthetic sample',
-      isSynthetic: true,
-      points: fallingPoints,
-    },
-    {
-      id: 'synth-sideways',
+      seed: 20202,
+      days: 90,
+    }),
+    createSyntheticInstrument({
+      regime: 'sideways',
       name: 'Microsoft (Synthetic)',
-      currency: 'USD',
-      source: 'Built-in synthetic sample',
-      isSynthetic: true,
-      points: sidewaysPoints,
-    },
+      seed: 30303,
+      days: 90,
+    }),
   ];
 }

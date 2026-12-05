@@ -146,8 +146,17 @@ function parseCsvRows(text: string): string[][] {
   return rows.filter((r) => r.some((cell) => cell.trim() !== ''));
 }
 
+export interface CsvMetadata {
+  name?: string;
+  currency?: string;
+  identifier?: string;
+  symbol?: string;
+  source?: string;
+}
+
 export interface CsvParseResult {
   points: PricePoint[];
+  meta?: CsvMetadata;
 }
 
 export function parsePriceCsv(csvText: string): CsvParseResult {
@@ -166,6 +175,30 @@ export function parsePriceCsv(csvText: string): CsvParseResult {
 
   if (dateIdx === -1 || closeIdx === -1) {
     throw new Error('CSV must contain required columns "date" and "close".');
+  }
+
+  const nameIdx = header.indexOf('name');
+  const currencyIdx = header.indexOf('currency');
+  const identifierIdx = header.indexOf('identifier');
+  const symbolIdx = header.indexOf('symbol');
+  const sourceIdx = header.indexOf('source');
+
+  const meta: CsvMetadata = {};
+  const firstDataRow = rows[1]!;
+  if (nameIdx !== -1 && firstDataRow[nameIdx]?.trim()) {
+    meta.name = firstDataRow[nameIdx]!.trim();
+  }
+  if (currencyIdx !== -1 && firstDataRow[currencyIdx]?.trim()) {
+    meta.currency = firstDataRow[currencyIdx]!.trim();
+  }
+  if (identifierIdx !== -1 && firstDataRow[identifierIdx]?.trim()) {
+    meta.identifier = firstDataRow[identifierIdx]!.trim();
+  }
+  if (symbolIdx !== -1 && firstDataRow[symbolIdx]?.trim()) {
+    meta.symbol = firstDataRow[symbolIdx]!.trim();
+  }
+  if (sourceIdx !== -1 && firstDataRow[sourceIdx]?.trim()) {
+    meta.source = firstDataRow[sourceIdx]!.trim();
   }
 
   const seenDates = new Set<string>();
@@ -218,7 +251,10 @@ export function parsePriceCsv(csvText: string): CsvParseResult {
     throw new Error('CSV contains no price changes (all closing prices are identical).');
   }
 
-  return { points };
+  return {
+    points,
+    meta: Object.keys(meta).length > 0 ? meta : undefined,
+  };
 }
 
 /**

@@ -73,7 +73,7 @@ export function RoundSummaryScreen({ session, projector = false }: RoundSummaryS
         <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#D29922]/50 bg-[#47380B]/30 p-5 md:grid-cols-3">
           <div>
             <div className="text-xs uppercase tracking-wider text-[#9DA7B3]">
-              Algorithm Regret R_{session.round3.totalDays}
+              Algorithm Regret <MathFormula latex={`R_{${session.round3.totalDays}}`} />
             </div>
             <div className="mt-1 font-mono text-4xl font-bold text-[#00C46A]">
               {formatFloat(hedgeLast.regret, 2)}
@@ -101,8 +101,9 @@ export function RoundSummaryScreen({ session, projector = false }: RoundSummaryS
 
       {round === 1 && (
         <p className={`text-center text-[#9DA7B3] ${projector ? 'text-xl' : 'text-sm'}`}>
-          Notice how smaller regret means staying closer to the single best analyst in hindsight
-          (L*_T).
+          Notice how smaller regret means staying closer to the single best analyst in hindsight (
+          <MathFormula latex="L_T^*" />
+          ).
         </p>
       )}
     </div>

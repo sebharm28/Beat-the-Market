@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import type { AiStrategy, MarketMode, MarketMove } from '../engine';
+import { MathFormula } from './MathFormula';
 
 interface MarketPanelProps {
   marketMode: MarketMode;
@@ -162,7 +163,7 @@ export function MarketPanel({
       </div>
 
       <div className="mt-4 border-t border-[#30363D] pt-3 text-xs text-[#9DA7B3]">
-        Adaptive adversary (Def. 4.2): sees distribution p_t before moving.
+        Adaptive adversary (Def. 4.2): sees distribution <MathFormula latex="p_t" /> before moving.
       </div>
     </div>
   );
