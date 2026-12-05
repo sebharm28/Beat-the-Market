@@ -80,5 +80,6 @@ pnpm build       # Production build
 
 Created as a recap game for the seminar talk **"Online Learning and Regret"** by **Sebastian Harm** and **Faisal Iqbal** (Seminar _Algorithms, Learning, and Games (ALG)_, Friedrich Schiller University Jena), based on Joachim Giesen, _Learning and Games_, Ch. 4.1–4.5.
 
+- **Disclaimer**: Educational seminar game only — not financial or investment advice.
 - **Privacy**: All fonts (IBM Plex Sans & IBM Plex Mono via `@fontsource`, KaTeX fonts) and assets are bundled locally. No external network requests, no analytics, no tracking, no cookies. Persistence uses browser `localStorage` only.
 - **License**: MIT License — Copyright (c) 2026 Sebastian Harm. See [LICENSE](./LICENSE).

@@ -96,7 +96,8 @@ export const APP_TEXT = {
   realMarketTitle: 'Real Market Replay',
   realMarketHindsightNote: 'Examples were chosen in hindsight for illustration.',
   realMarketDirectionNote:
-    'Only the direction counts, not the size of the move. This is not a trading strategy.',
+    'Only the direction counts, not the size of the move. Not a trading strategy and not financial advice.',
+  financialAdviceDisclaimer: 'Educational seminar game only — not financial or investment advice.',
   fairRankingNotice: 'For a fair ranking, all teams should use the same market mode.',
 };
 

@@ -35,6 +35,7 @@ test('full session with 2 teams (human + AI), projector sync, and zero external 
   await page.reload();
 
   await expect(page.getByTestId('setup-screen')).toBeVisible();
+  await expect(page.getByTestId('financial-disclaimer')).toContainText('not financial');
 
   // Configure 2 teams: Team Human (human market) and Team Bot (AI market), T = 2 days
   await page.getByTestId('team-name-input-0').fill('Team Human');
@@ -55,6 +56,7 @@ test('full session with 2 teams (human + AI), projector sync, and zero external 
   });
   await projectorPage.goto('/screen');
   await expect(projectorPage.getByTestId('projector-route')).toBeVisible();
+  await expect(projectorPage.getByTestId('financial-disclaimer')).toContainText('not financial');
 
   // Start game -> Intro slide 1 -> Intro slide 2 -> Round 1
   await page.getByTestId('start-game-button').click();

@@ -13,6 +13,7 @@ import {
   ShortcutHelpModal,
 } from '../components/ModeratorChrome';
 import { ScreenRouter } from '../components/ScreenRouter';
+import { APP_TEXT } from '../content/strings';
 import {
   evaluateRealMarketSeries,
   getActiveTeam,
@@ -337,7 +338,7 @@ export function ConsoleRoute() {
 
   return (
     <div
-      className={`min-h-screen bg-[#0D1117] text-[#E6EDF3] terminal-grid ${
+      className={`flex min-h-screen flex-col bg-[#0D1117] text-[#E6EDF3] terminal-grid ${
         presentationMode ? 'projector-mode' : ''
       }`}
     >
@@ -497,9 +498,17 @@ export function ConsoleRoute() {
       )}
 
       {/* Main Content */}
-      <main className="px-4 py-4 sm:px-6">
+      <main className="flex-1 px-4 py-4 sm:px-6">
         <ScreenRouter session={session} projector={presentationMode} />
       </main>
+
+      {/* Persistent non-financial-advice disclaimer on every screen */}
+      <footer
+        data-testid="financial-disclaimer"
+        className="border-t border-[#30363D]/60 bg-[#0D1117]/90 px-4 py-2 text-center font-mono text-xs text-[#9DA7B3]"
+      >
+        {APP_TEXT.financialAdviceDisclaimer}
+      </footer>
 
       {/* Overlays & Drawers */}
       {!presentationMode && (
