@@ -370,4 +370,22 @@ describe('Session reducer, undo, and deterministic export/replay', () => {
     expect(csv).toContain('Alpha');
     expect(csv).toContain('Algorithm (Exp. Weights)');
   });
+
+  it('supports jumping directly from Setup to Real Market Replay and back', () => {
+    let state = createInitialSession(1111, []);
+    // No-op when no instruments are loaded
+    state = sessionReducer(state, { type: 'JUMP_TO_REAL_MARKET' });
+    expect(state.screen).toBe('setup');
+
+    state = sessionReducer(state, {
+      type: 'SET_INSTRUMENTS',
+      instruments: createSyntheticInstruments(),
+    });
+    state = sessionReducer(state, { type: 'JUMP_TO_REAL_MARKET', instrumentIndex: 1 });
+    expect(state.screen).toBe('real-market');
+    expect(state.realMarketIndex).toBe(1);
+
+    state = sessionReducer(state, { type: 'GO_TO_SETUP' });
+    expect(state.screen).toBe('setup');
+  });
 });

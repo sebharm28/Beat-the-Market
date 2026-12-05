@@ -389,6 +389,18 @@ export function ConsoleRoute() {
                 <span>Undo</span>
               </button>
 
+              {session.instruments.length > 0 && session.screen !== 'real-market' && (
+                <button
+                  type="button"
+                  onClick={() => dispatch({ type: 'JUMP_TO_REAL_MARKET' })}
+                  data-testid="toolbar-real-market-button"
+                  title="Switch directly to Real Market Replay"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#00C46A]/50 bg-[#0E3B2B] px-2.5 py-1.5 text-xs font-semibold text-[#00C46A] hover:brightness-125"
+                >
+                  <span>Real Markets</span>
+                </button>
+              )}
+
               {session.screen !== 'setup' && (
                 <button
                   type="button"

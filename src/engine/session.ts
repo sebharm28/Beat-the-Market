@@ -643,6 +643,33 @@ function applyAction(state: SessionState, action: GameAction): SessionState {
     case 'RESET_SESSION':
       return createInitialSession(action.seed, state.instruments);
 
+    case 'JUMP_TO_REAL_MARKET': {
+      if (state.instruments.length === 0) {
+        return state;
+      }
+      const clampedIdx = Math.max(
+        0,
+        Math.min(state.instruments.length - 1, action.instrumentIndex ?? state.realMarketIndex),
+      );
+      const nextDays = state.instruments.map((_, i) => state.realMarketDays[i] ?? 0);
+      return {
+        ...state,
+        screen: 'real-market',
+        realMarketIndex: clampedIdx,
+        realMarketDays: nextDays,
+      };
+    }
+
+    case 'GO_TO_SETUP': {
+      if (state.screen === 'setup') {
+        return state;
+      }
+      return {
+        ...state,
+        screen: 'setup',
+      };
+    }
+
     case 'UNDO':
       return state;
   }

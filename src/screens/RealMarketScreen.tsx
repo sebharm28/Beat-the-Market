@@ -342,6 +342,17 @@ export function RealMarketScreen({ session, projector = false }: RealMarketScree
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
+                onClick={() => {
+                  setPlaying(false);
+                  dispatch({ type: 'GO_TO_SETUP' });
+                }}
+                data-testid="real-market-setup-button"
+                className="rounded-lg border border-[#30363D] bg-[#0D1117] px-3 py-1.5 text-xs font-medium text-[#9DA7B3] hover:border-[#9DA7B3] hover:text-[#E6EDF3]"
+              >
+                ← Setup
+              </button>
+              <button
+                type="button"
                 onClick={() => setViewMode(viewMode === 'chart' ? 'summary' : 'chart')}
                 data-testid="real-market-summary-toggle"
                 className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${

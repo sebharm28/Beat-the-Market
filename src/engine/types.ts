@@ -164,6 +164,8 @@ export type GameAction =
   | { type: 'UPDATE_CONFIG'; config: Partial<GameConfig> }
   | { type: 'SET_INSTRUMENTS'; instruments: InstrumentConfig[] }
   | { type: 'START_GAME' }
+  | { type: 'JUMP_TO_REAL_MARKET'; instrumentIndex?: number }
+  | { type: 'GO_TO_SETUP' }
   | { type: 'NEXT_STEP' }
   | { type: 'PREV_STEP' }
   | { type: 'SELECT_ANALYST'; analyst: AnalystId }

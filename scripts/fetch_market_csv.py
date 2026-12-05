@@ -69,7 +69,10 @@ EXCH_TO_YAHOO_SUFFIX: dict[str, str] = {
     "HK": ".HK",
 }
 
-PREFERRED_EXCH_ORDER = ["US", "UN", "UQ", "UW", "GY", "GR", "NA", "LN", "GF", "SW", "FP"]
+# Prefer regulated primary exchanges (XETRA, NYSE, NASDAQ, Euronext, LSE) over generic US composite ("US", which includes illiquid OTC Pink Sheets)
+PREFERRED_EXCH_ORDER = ["GY", "GR", "UN", "UW", "UQ", "NA", "LN", "SW", "FP", "GF", "UA", "UP", "US"]
+WKN_PREFERRED_EXCH_ORDER = ["GY", "GR", "NA", "LN", "SW", "FP", "GF", "UW", "UQ", "UN", "US"]
+OTC_EXCHANGE_CODES = {"PNK", "OTC", "OTCMKTS", "OTCPK", "OBB", "YHD", "GREY"}
 
 ISIN_RE = re.compile(r"^[A-Z]{2}[A-Z0-9]{9}[0-9]$")
 WKN_RE = re.compile(r"^[A-Z0-9]{6}$")
@@ -143,11 +146,16 @@ def fetch_yahoo_chart(symbol: str, start: dt.date, end: dt.date) -> dict[str, An
     return result
 
 
-def candidate_symbols_from_figi(records: list[dict[str, Any]]) -> list[tuple[str, str]]:
+def candidate_symbols_from_figi(
+    records: list[dict[str, Any]],
+    prefer_european: bool = False,
+) -> list[tuple[str, str]]:
     """Build ordered (yahoo_symbol, figi_name) candidates from OpenFIGI matches."""
+    order = WKN_PREFERRED_EXCH_ORDER if prefer_european else PREFERRED_EXCH_ORDER
+
     def rank(rec: dict[str, Any]) -> tuple[int, int]:
         exch = rec.get("exchCode") or ""
-        exch_rank = PREFERRED_EXCH_ORDER.index(exch) if exch in PREFERRED_EXCH_ORDER else 99
+        exch_rank = order.index(exch) if exch in order else 99
         sec_rank = 0 if rec.get("marketSector") == "Equity" else 1
         return (sec_rank, exch_rank)
 
@@ -167,6 +175,13 @@ def candidate_symbols_from_figi(records: list[dict[str, Any]]) -> list[tuple[str
     return candidates
 
 
+def is_otc_chart(chart: dict[str, Any]) -> bool:
+    meta = chart.get("meta") or {}
+    exch_code = str(meta.get("exchangeName") or "").upper()
+    full_exch = str(meta.get("fullExchangeName") or "").upper()
+    return exch_code in OTC_EXCHANGE_CODES or "OTC" in full_exch or "PINK" in full_exch
+
+
 def resolve_and_fetch(identifier: str, start: dt.date, end: dt.date) -> dict[str, Any]:
     clean_id = re.sub(r"\s+", "", identifier).upper()
     if not clean_id:
@@ -183,14 +198,13 @@ def resolve_and_fetch(identifier: str, start: dt.date, end: dt.date) -> dict[str
             sym = str(q["symbol"])
             nm = str(q.get("longname") or q.get("shortname") or sym)
             candidates.append((sym, nm))
-        # Fallback to OpenFIGI ID_ISIN
-        if not candidates:
-            candidates.extend(candidate_symbols_from_figi(openfigi_lookup("ID_ISIN", clean_id)))
+        # Also include OpenFIGI primary exchange candidates as fallback
+        candidates.extend(candidate_symbols_from_figi(openfigi_lookup("ID_ISIN", clean_id)))
     elif is_wkn:
-        # Resolve WKN via OpenFIGI ID_WERTPAPIER first (reliable for German WKNs)
+        # Resolve WKN via OpenFIGI ID_WERTPAPIER first (preferring XETRA/European primary exchanges)
         figi_matches = openfigi_lookup("ID_WERTPAPIER", clean_id)
-        candidates.extend(candidate_symbols_from_figi(figi_matches))
-        # Fallback: search Yahoo by resolved company name or WKN
+        candidates.extend(candidate_symbols_from_figi(figi_matches, prefer_european=True))
+        # Fallback: search Yahoo directly
         if not candidates:
             for q in yahoo_search(clean_id):
                 sym = str(q["symbol"])
@@ -220,13 +234,23 @@ def resolve_and_fetch(identifier: str, start: dt.date, end: dt.date) -> dict[str
     chosen_symbol = ""
     fallback_name = ""
 
-    for sym, nm in deduped[:8]:
+    otc_fallback: tuple[dict[str, Any], str, str] | None = None
+
+    for sym, nm in deduped[:10]:
         chart = fetch_yahoo_chart(sym, start, end)
-        if chart is not None:
-            chosen_chart = chart
-            chosen_symbol = sym
-            fallback_name = nm
-            break
+        if chart is None:
+            continue
+        if is_otc_chart(chart):
+            if otc_fallback is None:
+                otc_fallback = (chart, sym, nm)
+            continue
+        chosen_chart = chart
+        chosen_symbol = sym
+        fallback_name = nm
+        break
+
+    if chosen_chart is None and otc_fallback is not None:
+        chosen_chart, chosen_symbol, fallback_name = otc_fallback
 
     if chosen_chart is None:
         raise RuntimeError(

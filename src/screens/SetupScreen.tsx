@@ -118,6 +118,20 @@ export function SetupScreen({ session, projector = false }: SetupScreenProps) {
           </label>
           <button
             type="button"
+            onClick={() => dispatch({ type: 'JUMP_TO_REAL_MARKET', instrumentIndex: 0 })}
+            disabled={instruments.length === 0}
+            data-testid="jump-real-market-button"
+            title={
+              instruments.length === 0
+                ? 'Select or generate at least 1 dataset below first'
+                : 'Jump directly to Real Market Replay (skip Rounds 1–3)'
+            }
+            className="rounded-xl border border-[#00C46A]/60 bg-[#0E3B2B] px-4 py-2.5 text-sm font-bold text-[#00C46A] transition hover:brightness-125 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Replay Real Markets →
+          </button>
+          <button
+            type="button"
             onClick={() => dispatch({ type: 'START_GAME' })}
             data-testid="start-game-button"
             className="rounded-xl bg-[#00C46A] px-6 py-2.5 text-base font-bold text-[#0D1117] transition hover:brightness-110"
