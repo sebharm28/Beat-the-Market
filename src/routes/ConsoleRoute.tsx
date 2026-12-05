@@ -15,6 +15,7 @@ import {
 import { ScreenRouter } from '../components/ScreenRouter';
 import { APP_TEXT } from '../content/strings';
 import {
+  createSyntheticInstruments,
   evaluateRealMarketSeries,
   getActiveTeam,
   getActiveTeamRoundState,
@@ -67,6 +68,7 @@ export function ConsoleRoute() {
       demoInitializedRef.current = true;
       setDemoMode(true);
       dispatch({ type: 'RESET_SESSION', seed: 20261205 });
+      dispatch({ type: 'SET_INSTRUMENTS', instruments: createSyntheticInstruments() });
       dispatch({
         type: 'UPDATE_CONFIG',
         config: {

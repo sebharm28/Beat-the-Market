@@ -95,6 +95,7 @@ export interface PricePoint {
 export interface InstrumentConfig {
   id: string;
   name: string;
+  identifier?: string;
   currency: string;
   source: string;
   isSynthetic: boolean;

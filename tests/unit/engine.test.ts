@@ -9,6 +9,7 @@ import {
   computeTeamLossTenths,
   createInitialHedgeState,
   createInitialSession,
+  createSyntheticInstruments,
   drawChipAnalyst,
   drawChipSlot,
   exportScoreboardCsv,
@@ -275,7 +276,7 @@ describe('Exponential weights (Hedge, Alg. 4.8)', () => {
 
 describe('Session reducer, undo, and deterministic export/replay', () => {
   it('replays an exported session to reproduce exact scoreboard and Real Market state', () => {
-    let state = createInitialSession(987654);
+    let state = createInitialSession(987654, createSyntheticInstruments());
     state = sessionReducer(state, {
       type: 'UPDATE_CONFIG',
       config: {

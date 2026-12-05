@@ -12,7 +12,6 @@ import {
   TOTAL_CHIPS,
   validateChips,
 } from './scoring';
-import { createSyntheticInstruments } from './syntheticData';
 import type {
   AllocationMode,
   AnalystId,
@@ -78,7 +77,7 @@ export function createInitialSession(
   instruments?: InstrumentConfig[],
 ): SessionState {
   const resolvedSeed = seed !== undefined ? seed >>> 0 : generateRandomSeed();
-  const resolvedInstruments = instruments ?? createSyntheticInstruments();
+  const resolvedInstruments = instruments ?? [];
   const config = createDefaultConfig(resolvedSeed);
   return {
     initialSeed: resolvedSeed,

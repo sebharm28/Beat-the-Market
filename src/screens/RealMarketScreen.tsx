@@ -268,41 +268,78 @@ export function RealMarketScreen({ session, projector = false }: RealMarketScree
 
   return (
     <div className="mx-auto flex max-w-[1440px] flex-col gap-3" data-testid="real-market-screen">
-      {/* Header & instrument selector */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#30363D] bg-[#161B22] px-4 py-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="rounded-md bg-[#0E3B2B] px-2.5 py-1 font-mono text-xs font-bold uppercase text-[#00C46A]">
-            {APP_TEXT.realMarketTitle}
-          </span>
-          <div className="flex flex-wrap gap-1.5">
-            {evaluatedAll.map((item, idx) => (
-              <button
-                key={item.instrument.id}
-                type="button"
-                disabled={projector}
-                onClick={() => {
-                  setPlaying(false);
-                  clearStageTimers();
-                  setStage('idle');
-                  dispatch({ type: 'SET_REAL_MARKET_INSTRUMENT', index: idx });
-                }}
-                data-testid={`instrument-tab-${idx}`}
-                className={`rounded-lg border px-3 py-1 text-sm font-semibold transition ${
-                  idx === selectedIdx
-                    ? 'border-[#00C46A] bg-[#0E3B2B] text-[#E6EDF3]'
-                    : 'border-[#30363D] bg-[#0D1117] text-[#9DA7B3] hover:text-[#E6EDF3]'
-                }`}
-              >
-                <span className="mr-1.5 font-mono text-xs opacity-70">{idx + 1}</span>
-                {item.instrument.name}
-              </button>
-            ))}
+      {/* Prominent Share Name Hero Banner */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#30363D] bg-[#161B22] px-5 py-4">
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="rounded-md bg-[#0E3B2B] px-2.5 py-0.5 font-mono text-xs font-bold uppercase text-[#00C46A]">
+              {APP_TEXT.realMarketTitle}
+            </span>
+            {series.instrument.identifier && (
+              <span className="rounded border border-[#30363D] bg-[#0D1117] px-2 py-0.5 font-mono text-xs text-[#E6EDF3]">
+                {series.instrument.identifier}
+              </span>
+            )}
+            <span className="rounded bg-[#0D1117] px-2 py-0.5 font-mono text-xs text-[#9DA7B3]">
+              {series.instrument.currency}
+            </span>
+            {series.instrument.isSynthetic && (
+              <span className="rounded bg-[#47380B] px-2 py-0.5 font-mono text-xs font-semibold uppercase text-[#D29922]">
+                synthetic data
+              </span>
+            )}
+          </div>
+          <h1
+            data-testid="real-market-share-name"
+            className={`truncate font-bold tracking-tight text-[#E6EDF3] ${
+              projector ? 'text-4xl lg:text-5xl' : 'text-2xl lg:text-3xl'
+            }`}
+          >
+            {series.instrument.name}
+          </h1>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#9DA7B3]">
+            <span className="font-mono">
+              {series.startDate} → {series.endDate}
+            </span>
+            <span>Source: {series.instrument.source}</span>
+            <span>{APP_TEXT.realMarketHindsightNote}</span>
+            <span className="hidden xl:inline text-[#D29922]">
+              {APP_TEXT.realMarketDirectionNote}
+            </span>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col items-end gap-2">
+          {/* Instrument switcher (when multiple shares loaded) */}
+          {evaluatedAll.length > 1 && (
+            <div className="flex flex-wrap justify-end gap-1.5">
+              {evaluatedAll.map((item, idx) => (
+                <button
+                  key={item.instrument.id}
+                  type="button"
+                  disabled={projector}
+                  onClick={() => {
+                    setPlaying(false);
+                    clearStageTimers();
+                    setStage('idle');
+                    dispatch({ type: 'SET_REAL_MARKET_INSTRUMENT', index: idx });
+                  }}
+                  data-testid={`instrument-tab-${idx}`}
+                  className={`rounded-lg border px-3 py-1 text-xs font-semibold transition ${
+                    idx === selectedIdx
+                      ? 'border-[#00C46A] bg-[#0E3B2B] text-[#E6EDF3]'
+                      : 'border-[#30363D] bg-[#0D1117] text-[#9DA7B3] hover:text-[#E6EDF3]'
+                  }`}
+                >
+                  <span className="mr-1.5 font-mono opacity-70">{idx + 1}</span>
+                  {item.instrument.name}
+                </button>
+              ))}
+            </div>
+          )}
+
           {!projector && (
-            <>
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setViewMode(viewMode === 'chart' ? 'summary' : 'chart')}
@@ -326,31 +363,8 @@ export function RealMarketScreen({ session, projector = false }: RealMarketScree
               >
                 Proceed to Debrief →
               </button>
-            </>
+            </div>
           )}
-        </div>
-      </div>
-
-      {/* Metadata & disclosures bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#30363D] bg-[#0D1117] px-4 py-2 text-xs text-[#9DA7B3]">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="font-semibold text-[#E6EDF3]">{series.instrument.name}</span>
-          <span className="font-mono">{series.instrument.currency}</span>
-          <span className="font-mono">
-            {series.startDate} → {series.endDate}
-          </span>
-          <span>Source: {series.instrument.source}</span>
-          {series.instrument.isSynthetic && (
-            <span className="rounded bg-[#47380B] px-2 py-0.5 font-mono font-semibold uppercase text-[#D29922]">
-              synthetic data
-            </span>
-          )}
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <span>{APP_TEXT.realMarketHindsightNote}</span>
-          <span className="hidden xl:inline text-[#D29922]">
-            {APP_TEXT.realMarketDirectionNote}
-          </span>
         </div>
       </div>
 

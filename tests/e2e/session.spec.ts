@@ -46,6 +46,9 @@ test('full session with 2 teams (human + AI), projector sync, and zero external 
 
   await page.getByTestId('days-per-round-slider').fill('2');
 
+  // Generate generic synthetic market samples (no hardcoded company presets on initial load)
+  await page.getByTestId('load-generic-synthetic-button').click();
+
   // Open second tab for Projector View (/screen) and verify live BroadcastChannel sync
   const projectorPage = await context.newPage();
   projectorPage.on('request', (req) => {
@@ -140,8 +143,10 @@ test('full session with 2 teams (human + AI), projector sync, and zero external 
   await expect(page.getByTestId('scoreboard-row-algorithm')).toBeVisible();
   await page.getByTestId('round-summary-next-button').click();
 
-  // Real Market screen: slow step, instant jump, and summary table
+  // Real Market screen: verify prominent share name on both console & projector, slow step, instant jump, and summary table
   await expect(page.getByTestId('real-market-screen')).toBeVisible();
+  await expect(page.getByTestId('real-market-share-name')).toContainText('Rising Market');
+  await expect(projectorPage.getByTestId('real-market-share-name')).toContainText('Rising Market');
   await page.getByTestId('real-market-step-button').click();
   await page.getByTestId('real-market-instant-button').click();
   await page.getByTestId('real-market-summary-toggle').click();

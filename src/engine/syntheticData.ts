@@ -111,19 +111,19 @@ export function createSyntheticInstruments(): InstrumentConfig[] {
   return [
     createSyntheticInstrument({
       regime: 'rising',
-      name: 'MSCI World ETF (Synthetic)',
+      name: 'Rising Market (Synthetic)',
       seed: 10101,
       days: 90,
     }),
     createSyntheticInstrument({
       regime: 'falling',
-      name: 'Nike (Synthetic)',
+      name: 'Falling Market (Synthetic)',
       seed: 20202,
       days: 90,
     }),
     createSyntheticInstrument({
       regime: 'sideways',
-      name: 'Microsoft (Synthetic)',
+      name: 'Sideways Market (Synthetic)',
       seed: 30303,
       days: 90,
     }),

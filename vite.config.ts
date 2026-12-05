@@ -126,6 +126,31 @@ function attachLocalMarketsMiddleware(
       return;
     }
 
+    if (urlPath === '/api/local-markets/upload' && req.method === 'POST') {
+      try {
+        const body = await readJsonBody(req);
+        const rawName = String(body.filename ?? '').trim();
+        const csvText = String(body.csvText ?? '');
+        if (!rawName || !csvText.trim()) {
+          sendJson(res, 400, { error: 'Filename and CSV content are required.' });
+          return;
+        }
+        const base = path
+          .basename(rawName)
+          .replace(/[^A-Za-z0-9._-]/g, '_')
+          .replace(/^\.+/, '');
+        const safeName = base.toLowerCase().endsWith('.csv') ? base : `${base}.csv`;
+        await fs.mkdir(marketsDir, { recursive: true });
+        await fs.writeFile(path.join(marketsDir, safeName), csvText, 'utf-8');
+        sendJson(res, 200, { filename: safeName, csvText });
+      } catch (err) {
+        sendJson(res, 500, {
+          error: err instanceof Error ? err.message : 'Failed to save CSV into data/markets/.',
+        });
+      }
+      return;
+    }
+
     next();
   });
 }
