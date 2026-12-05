@@ -16,6 +16,10 @@ interface ChipBoardProps {
   mode: AllocationMode;
   selectedAnalyst: AnalystId;
   locked: boolean;
+  marketResolved?: boolean;
+  highlightedSlot?: number | null;
+  drawnFinal?: boolean;
+  drawnAnalyst?: AnalystId;
   readOnly?: boolean;
   projector?: boolean;
   onSelectAnalyst?: (id: AnalystId) => void;
@@ -32,6 +36,10 @@ export function ChipBoard({
   mode,
   selectedAnalyst,
   locked,
+  marketResolved = false,
+  highlightedSlot = null,
+  drawnFinal = false,
+  drawnAnalyst,
   readOnly = false,
   projector = false,
   onSelectAnalyst,
@@ -143,6 +151,9 @@ export function ChipBoard({
             const pct = count * 10;
             const isSelected = selectedAnalyst === id;
             const isDragOver = dragOverAnalyst === id;
+            const slotOffset =
+              id === 'bull' ? 0 : id === 'bear' ? chips.bull : chips.bull + chips.bear;
+            const isDrawnRow = drawnFinal && drawnAnalyst === id;
 
             return (
               <div
@@ -163,9 +174,11 @@ export function ChipBoard({
                 className={`rounded-xl border-2 p-3 transition-all ${
                   isDragOver
                     ? 'border-[#00C46A] bg-[#00C46A]/10'
-                    : isSelected && interactive
-                      ? 'border-[#E6EDF3]/80 bg-[#0D1117]'
-                      : 'border-[#30363D] bg-[#0D1117]/80'
+                    : isDrawnRow
+                      ? 'border-[#D29922] bg-[#47380B]/30'
+                      : isSelected && interactive
+                        ? 'border-[#E6EDF3]/80 bg-[#0D1117]'
+                        : 'border-[#30363D] bg-[#0D1117]/80'
                 } ${interactive ? 'cursor-pointer hover:border-[#9DA7B3]' : ''}`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -176,6 +189,11 @@ export function ChipBoard({
                     <span className={`font-semibold ${projector ? 'text-2xl' : 'text-base'}`}>
                       {meta.name}
                     </span>
+                    {isDrawnRow && (
+                      <span className="rounded bg-[#D29922] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#0D1117]">
+                        Drawn
+                      </span>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -232,22 +250,36 @@ export function ChipBoard({
 
                 {/* Visual chip stack */}
                 <div className="mt-2.5 flex min-h-[26px] flex-wrap items-center gap-1.5">
-                  {Array.from({ length: count }).map((_, chipIdx) => (
-                    <motion.div
-                      key={`${id}-${chipIdx}`}
-                      initial={reduceMotion ? false : { scale: 0.6, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      transition={{ duration: 0.15 }}
-                      draggable={interactive}
-                      onDragStart={(e) => handleDragStart(e as unknown as DragEvent, id)}
-                      onClick={(e) => e.stopPropagation()}
-                      className={`h-6 w-6 rounded-full border border-black/40 font-mono text-[10px] font-bold flex items-center justify-center shadow ${meta.chipClass} ${
-                        interactive ? 'cursor-grab active:cursor-grabbing' : ''
-                      }`}
-                    >
-                      {chipIdx + 1}
-                    </motion.div>
-                  ))}
+                  {Array.from({ length: count }).map((_, chipIdx) => {
+                    const globalSlot = slotOffset + chipIdx;
+                    const isHighlighted = highlightedSlot === globalSlot;
+                    const isDimmed = highlightedSlot !== null && !isHighlighted && drawnFinal;
+
+                    return (
+                      <motion.div
+                        key={`${id}-${chipIdx}`}
+                        initial={reduceMotion ? false : { scale: 0.6, opacity: 0 }}
+                        animate={{
+                          scale: isHighlighted ? (drawnFinal ? 1.3 : 1.2) : 1,
+                          opacity: isDimmed ? 0.45 : 1,
+                        }}
+                        transition={{ duration: reduceMotion ? 0 : 0.12 }}
+                        draggable={interactive}
+                        onDragStart={(e) => handleDragStart(e as unknown as DragEvent, id)}
+                        onClick={(e) => e.stopPropagation()}
+                        data-testid={
+                          isHighlighted && drawnFinal ? 'drawn-chip-highlight' : undefined
+                        }
+                        className={`flex h-6 w-6 items-center justify-center rounded-full border font-mono text-[10px] font-bold shadow ${meta.chipClass} ${
+                          isHighlighted
+                            ? 'border-[#E6EDF3] ring-2 ring-[#E6EDF3] ring-offset-2 ring-offset-[#0D1117]'
+                            : 'border-black/40'
+                        } ${interactive ? 'cursor-grab active:cursor-grabbing' : ''}`}
+                      >
+                        {globalSlot + 1}
+                      </motion.div>
+                    );
+                  })}
                 </div>
               </div>
             );
@@ -255,10 +287,10 @@ export function ChipBoard({
         </div>
       </div>
 
-      {/* Lock in button */}
-      {!readOnly && (
+      {/* Footer status / Lock in button */}
+      {(!readOnly || marketResolved) && (
         <div className="mt-5">
-          {!locked ? (
+          {!locked && !readOnly ? (
             <button
               type="button"
               onClick={onLockIn}
@@ -270,9 +302,24 @@ export function ChipBoard({
                 ? 'Lock In 10 Chips (Enter)'
                 : (validation.error ?? 'Place 10 chips to continue')}
             </button>
-          ) : (
+          ) : !marketResolved ? (
             <div className="rounded-xl border border-[#00C46A]/40 bg-[#00C46A]/10 px-4 py-3 text-center font-mono text-sm font-semibold text-[#00C46A]">
               ✓ Allocation locked — waiting for market
+            </div>
+          ) : highlightedSlot !== null && !drawnFinal ? (
+            <div className="rounded-xl border border-[#D29922]/50 bg-[#47380B]/40 px-4 py-3 text-center font-mono text-sm font-semibold text-[#D29922]">
+              Drawing 1 of 10 chips...
+            </div>
+          ) : drawnFinal && drawnAnalyst && highlightedSlot !== null ? (
+            <div className="rounded-xl border border-[#D29922]/50 bg-[#47380B]/40 px-4 py-3 text-center font-mono text-sm font-semibold text-[#E6EDF3]">
+              Drawn chip #{highlightedSlot + 1} / 10 →{' '}
+              <span className={ANALYST_META[drawnAnalyst].textClass}>
+                {ANALYST_META[drawnAnalyst].symbol} {ANALYST_META[drawnAnalyst].name}
+              </span>
+            </div>
+          ) : (
+            <div className="rounded-xl border border-[#30363D] bg-[#0D1117] px-4 py-3 text-center font-mono text-sm font-semibold text-[#9DA7B3]">
+              ✓ Market resolved
             </div>
           )}
         </div>

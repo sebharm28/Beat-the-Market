@@ -47,6 +47,7 @@ export interface TeamDayRecord {
   bestAnalystLossTenths: number;
   regretTenths: number;
   drawnAnalyst?: AnalystId;
+  drawnChipIndex?: number;
 }
 
 export interface TeamRoundState {

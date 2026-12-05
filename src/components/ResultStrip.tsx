@@ -9,6 +9,7 @@ interface ResultStripProps {
   regretSeries: number[];
   totalDays: number;
   round: 1 | 2;
+  drawing?: boolean;
   projector?: boolean;
   readOnly?: boolean;
   nextLabel: string;
@@ -20,6 +21,7 @@ export function ResultStrip({
   regretSeries,
   totalDays,
   round,
+  drawing = false,
   projector = false,
   readOnly = false,
   nextLabel,
@@ -27,6 +29,8 @@ export function ResultStrip({
 }: ResultStripProps) {
   const reduceMotion = useReducedMotion();
   const drawnMeta = record.drawnAnalyst ? ANALYST_META[record.drawnAnalyst] : null;
+  const drawnPred = record.drawnAnalyst ? record.predictions[record.drawnAnalyst] : null;
+  const drawnChipNumber = record.drawnChipIndex !== undefined ? record.drawnChipIndex + 1 : null;
 
   return (
     <motion.div
@@ -41,19 +45,52 @@ export function ResultStrip({
         <motion.div
           initial={reduceMotion ? false : { scale: 0.96, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.35 }}
+          transition={{ duration: 0.25 }}
           data-testid="round2-drawn-chip"
           className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#D29922]/50 bg-[#47380B]/40 px-4 py-2.5"
         >
-          <div className="flex items-center gap-3">
-            <span
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-full font-mono text-lg font-bold ${drawnMeta.chipClass}`}
-            >
-              {drawnMeta.symbol}
-            </span>
-            <span className={`font-bold text-[#E6EDF3] ${projector ? 'text-2xl' : 'text-base'}`}>
-              Today you followed: <span className={drawnMeta.textClass}>{drawnMeta.name}</span>
-            </span>
+          <div className="flex flex-wrap items-center gap-3">
+            {drawing ? (
+              <>
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#D29922] bg-[#0D1117] font-mono text-sm font-bold text-[#D29922]">
+                  ?
+                </span>
+                <span
+                  className={`font-bold text-[#D29922] ${projector ? 'text-2xl' : 'text-base'}`}
+                >
+                  Drawing 1 chip at random from your 10 chips...
+                </span>
+              </>
+            ) : (
+              <>
+                <span
+                  className={`inline-flex h-8 w-8 items-center justify-center rounded-full font-mono text-lg font-bold ${drawnMeta.chipClass}`}
+                >
+                  {drawnMeta.symbol}
+                </span>
+                <span
+                  className={`font-bold text-[#E6EDF3] ${projector ? 'text-2xl' : 'text-base'}`}
+                >
+                  Today you followed: <span className={drawnMeta.textClass}>{drawnMeta.name}</span>
+                  {drawnPred && (
+                    <span
+                      className={`ml-2 rounded px-2 py-0.5 font-mono text-xs font-bold ${
+                        drawnPred === 'up'
+                          ? 'bg-[#0E3B2B] text-[#00C46A]'
+                          : 'bg-[#4A1A1E] text-[#F85149]'
+                      }`}
+                    >
+                      {drawnPred === 'up' ? '▲ UP' : '▼ DOWN'}
+                    </span>
+                  )}
+                  {drawnChipNumber !== null && (
+                    <span className="ml-2 font-mono text-xs font-normal text-[#9DA7B3]">
+                      (Chip #{drawnChipNumber} of 10)
+                    </span>
+                  )}
+                </span>
+              </>
+            )}
           </div>
           <span className={`text-[#9DA7B3] ${projector ? 'text-lg' : 'text-xs'}`}>
             {APP_TEXT.round2DrawDisclaimer}

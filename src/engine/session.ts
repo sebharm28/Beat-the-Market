@@ -1,6 +1,6 @@
 import { getAllPredictions } from './analysts';
 import { createInitialHedgeState, HEDGE_TOLERANCE, stepHedge } from './hedge';
-import { drawChipAnalyst, generateRandomSeed, seededRandomAt } from './rng';
+import { drawChipSlot, generateRandomSeed, seededRandomAt } from './rng';
 import {
   computeAnalystLossesTenths,
   computeBestAnalystLossTenths,
@@ -380,10 +380,13 @@ function applyAction(state: SessionState, action: GameAction): SessionState {
       const regretTenths = computeRegretTenths(cumTeamLossTenths, cumAnalystLossesTenths);
 
       let drawnAnalyst: AnalystId | undefined;
+      let drawnChipIndex: number | undefined;
       let nextRngStep = state.rngStep;
       if (state.currentRound === 2) {
         const u = seededRandomAt(state.config.seed, state.rngStep);
-        drawnAnalyst = drawChipAnalyst(state.draftChips, u);
+        const drawn = drawChipSlot(state.draftChips, u);
+        drawnAnalyst = drawn.analyst;
+        drawnChipIndex = drawn.slot;
         nextRngStep += 1;
       }
 
@@ -400,6 +403,7 @@ function applyAction(state: SessionState, action: GameAction): SessionState {
         bestAnalystLossTenths,
         regretTenths,
         drawnAnalyst,
+        drawnChipIndex,
       };
 
       const updatedTeamRound: TeamRoundState = {

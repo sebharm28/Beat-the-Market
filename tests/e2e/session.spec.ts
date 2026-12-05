@@ -109,6 +109,8 @@ test('full session with 2 teams (human + AI), projector sync, and zero external 
     await page.getByTestId('lock-in-button').click();
     await page.getByTestId('market-up-button').click();
     await expect(page.getByTestId('round2-drawn-chip')).toBeVisible();
+    await expect(page.getByTestId('drawn-chip-highlight')).toBeVisible({ timeout: 3000 });
+    await expect(page.getByTestId('round2-drawn-chip')).toContainText('Today you followed:');
     await page.getByTestId('next-turn-button').click();
 
     // Team Bot: split 4 Bull, 3 Bear, 3 Trend

@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useReducedMotion } from 'framer-motion';
+import { useEffect, useState } from 'react';
 import { AnalystCard } from '../components/AnalystCard';
 import { ChipBoard } from '../components/ChipBoard';
 import { MarketPanel } from '../components/MarketPanel';
@@ -26,6 +27,10 @@ export function DayScreen({ session, projector = false }: DayScreenProps) {
   const aiThinking = useGameStore((s) => s.syncedUi.aiThinking);
   const setAiThinking = useGameStore((s) => s.setAiThinking);
   const demoMode = useGameStore((s) => s.demoMode);
+  const reduceMotion = useReducedMotion();
+
+  const [highlightedSlot, setHighlightedSlot] = useState<number | null>(null);
+  const [drawAnimating, setDrawAnimating] = useState(false);
 
   const team = getActiveTeam(session);
   const teamRound = getActiveTeamRoundState(session);
@@ -33,6 +38,53 @@ export function DayScreen({ session, projector = false }: DayScreenProps) {
   const mode = getAllocationMode(round);
   const aiStrategy =
     round === 1 ? session.config.round1AiStrategy : session.config.round2AiStrategy;
+
+  const latestRecord =
+    session.turnPhase === 'day-result' && teamRound
+      ? teamRound.history[teamRound.history.length - 1]
+      : undefined;
+
+  // Round 2 chip-draw highlight sweep animation across slots 0..9 landing on drawnChipIndex
+  useEffect(() => {
+    if (round !== 2 || !latestRecord || latestRecord.drawnChipIndex === undefined) {
+      setHighlightedSlot(null);
+      setDrawAnimating(false);
+      return;
+    }
+
+    const targetSlot = latestRecord.drawnChipIndex;
+    if (reduceMotion) {
+      setHighlightedSlot(targetSlot);
+      setDrawAnimating(false);
+      return;
+    }
+
+    const delays = [0, 45, 95, 150, 210, 275, 345, 425, 515, 620, 740];
+    const totalSteps = delays.length;
+    const startSlot = (targetSlot - (totalSteps - 1) + 100) % 10;
+
+    setDrawAnimating(true);
+    const timers: number[] = [];
+
+    delays.forEach((delay, idx) => {
+      const slot = (startSlot + idx) % 10;
+      const isLast = idx === totalSteps - 1;
+      timers.push(
+        window.setTimeout(() => {
+          setHighlightedSlot(slot);
+          if (isLast) {
+            setDrawAnimating(false);
+          }
+        }, delay),
+      );
+    });
+
+    return () => {
+      for (const t of timers) {
+        window.clearTimeout(t);
+      }
+    };
+  }, [round, latestRecord, reduceMotion]);
 
   // Trigger AI market move after ~950ms thinking pause (console only!)
   useEffect(() => {
@@ -82,11 +134,6 @@ export function DayScreen({ session, projector = false }: DayScreenProps) {
   if (!team || !teamRound) {
     return null;
   }
-
-  const latestRecord =
-    session.turnPhase === 'day-result'
-      ? teamRound.history[teamRound.history.length - 1]
-      : undefined;
 
   const predictions = latestRecord
     ? latestRecord.predictions
@@ -236,6 +283,15 @@ export function DayScreen({ session, projector = false }: DayScreenProps) {
             mode={mode}
             selectedAnalyst={session.selectedAnalyst}
             locked={session.turnPhase !== 'place-chips'}
+            marketResolved={session.turnPhase === 'day-result'}
+            highlightedSlot={highlightedSlot}
+            drawnFinal={
+              round === 2 &&
+              session.turnPhase === 'day-result' &&
+              !drawAnimating &&
+              highlightedSlot !== null
+            }
+            drawnAnalyst={latestRecord?.drawnAnalyst}
             readOnly={projector}
             projector={projector}
             onSelectAnalyst={(id) => dispatch({ type: 'SELECT_ANALYST', analyst: id })}
@@ -271,6 +327,7 @@ export function DayScreen({ session, projector = false }: DayScreenProps) {
           regretSeries={regretSeries}
           totalDays={session.config.daysPerRound}
           round={round}
+          drawing={round === 2 && drawAnimating}
           projector={projector}
           readOnly={projector}
           nextLabel={nextLabel}

@@ -10,6 +10,7 @@ import {
   createInitialHedgeState,
   createInitialSession,
   drawChipAnalyst,
+  drawChipSlot,
   exportScoreboardCsv,
   exportSessionJson,
   formatTenths,
@@ -101,14 +102,25 @@ describe('Chip-board validation', () => {
     expect(validateChips({ bull: 5.5, bear: 4.5, trend: 0 }, 'free').valid).toBe(false);
   });
 
-  it('draws Round 2 chip proportionally to allocation', () => {
-    const chips: ChipAllocation = { bull: 2, bear: 5, trend: 3 };
-    expect(drawChipAnalyst(chips, 0.0)).toBe('bull');
-    expect(drawChipAnalyst(chips, 0.19)).toBe('bull');
-    expect(drawChipAnalyst(chips, 0.2)).toBe('bear');
-    expect(drawChipAnalyst(chips, 0.69)).toBe('bear');
-    expect(drawChipAnalyst(chips, 0.7)).toBe('trend');
-    expect(drawChipAnalyst(chips, 0.99)).toBe('trend');
+  it('draws Round 2 chip proportionally to allocation and returns exact slot', () => {
+    const chips: ChipAllocation = { bull: 5, bear: 3, trend: 2 };
+    expect(drawChipSlot(chips, 0.0)).toEqual({ slot: 0, analyst: 'bull', analystChipIndex: 0 });
+    expect(drawChipSlot(chips, 0.49)).toEqual({ slot: 4, analyst: 'bull', analystChipIndex: 4 });
+    expect(drawChipSlot(chips, 0.5)).toEqual({ slot: 5, analyst: 'bear', analystChipIndex: 0 });
+    expect(drawChipSlot(chips, 0.79)).toEqual({ slot: 7, analyst: 'bear', analystChipIndex: 2 });
+    expect(drawChipSlot(chips, 0.8)).toEqual({ slot: 8, analyst: 'trend', analystChipIndex: 0 });
+    expect(drawChipSlot(chips, 0.99)).toEqual({ slot: 9, analyst: 'trend', analystChipIndex: 1 });
+    expect(drawChipAnalyst(chips, 0.6)).toBe('bear');
+
+    // Empirical check over 2,000 draws: expect ~50% bull, ~30% bear, ~20% trend
+    const rng = mulberry32(123456);
+    const counts = { bull: 0, bear: 0, trend: 0 };
+    for (let i = 0; i < 2000; i += 1) {
+      counts[drawChipAnalyst(chips, rng())] += 1;
+    }
+    expect(counts.bull / 2000).toBeCloseTo(0.5, 1);
+    expect(counts.bear / 2000).toBeCloseTo(0.3, 1);
+    expect(counts.trend / 2000).toBeCloseTo(0.2, 1);
   });
 });
 
