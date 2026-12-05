@@ -1,10 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { ANALYST_META, APP_TEXT } from '../content/strings';
-import {
-  ANALYST_IDS,
-  formatTenths,
-  type TeamDayRecord,
-} from '../engine';
+import { ANALYST_IDS, formatTenths, type TeamDayRecord } from '../engine';
 import { CheckCircleIcon, XCircleIcon } from './Icons';
 import { RegretChart } from './RegretChart';
 
@@ -80,7 +76,11 @@ export function ResultStrip({
                     : 'border-[#F85149]/50 bg-[#4A1A1E] text-[#F85149]'
                 }`}
               >
-                {right ? <CheckCircleIcon className="h-4 w-4" /> : <XCircleIcon className="h-4 w-4" />}
+                {right ? (
+                  <CheckCircleIcon className="h-4 w-4" />
+                ) : (
+                  <XCircleIcon className="h-4 w-4" />
+                )}
                 <span>
                   {meta.symbol} {meta.name}
                 </span>

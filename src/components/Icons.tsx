@@ -24,7 +24,10 @@ export function TrophyIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.8} {...props}>
       <path d="M6 3.5H14V8.5A4 4 0 0 1 6 8.5V3.5Z" strokeLinejoin="round" />
-      <path d="M6 5H3.5A2 2 0 0 0 5.5 8.5H6M14 5H16.5A2 2 0 0 1 14.5 8.5H14" strokeLinecap="round" />
+      <path
+        d="M6 5H3.5A2 2 0 0 0 5.5 8.5H6M14 5H16.5A2 2 0 0 1 14.5 8.5H14"
+        strokeLinecap="round"
+      />
       <path d="M10 12.5V16M7 16.5H13" strokeLinecap="round" />
     </svg>
   );

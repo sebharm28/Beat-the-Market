@@ -103,7 +103,9 @@ export function MarketPanel({
               </div>
             ) : (
               <div className="rounded-xl border border-[#D29922]/50 bg-[#47380B]/40 p-6 text-center">
-                <p className="text-2xl font-bold text-[#D29922]">Audience decides: ▲ UP or ▼ DOWN?</p>
+                <p className="text-2xl font-bold text-[#D29922]">
+                  Audience decides: ▲ UP or ▼ DOWN?
+                </p>
               </div>
             )}
           </div>
@@ -138,9 +140,7 @@ export function MarketPanel({
                 : 'border-[#F85149] bg-[#4A1A1E]'
             }`}
           >
-            <div className="text-xs uppercase tracking-widest text-[#9DA7B3]">
-              Market Moved
-            </div>
+            <div className="text-xs uppercase tracking-widest text-[#9DA7B3]">Market Moved</div>
             <div
               className={`mt-2 font-mono text-5xl font-bold ${
                 revealedMove === 'up' ? 'text-[#00C46A]' : 'text-[#F85149]'

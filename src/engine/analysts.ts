@@ -14,7 +14,9 @@ export function getAnalystPrediction(
   }
 }
 
-export function getAllPredictions(lastMarketMove: MarketMove | null): Record<AnalystId, MarketMove> {
+export function getAllPredictions(
+  lastMarketMove: MarketMove | null,
+): Record<AnalystId, MarketMove> {
   return {
     bull: getAnalystPrediction('bull', lastMarketMove),
     bear: getAnalystPrediction('bear', lastMarketMove),

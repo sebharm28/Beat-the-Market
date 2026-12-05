@@ -97,15 +97,12 @@ export function RoundSummaryScreen({ session, projector = false }: RoundSummaryS
         </div>
       )}
 
-      <Scoreboard
-        rows={rows}
-        totalDays={session.config.daysPerRound}
-        projector={projector}
-      />
+      <Scoreboard rows={rows} totalDays={session.config.daysPerRound} projector={projector} />
 
       {round === 1 && (
         <p className={`text-center text-[#9DA7B3] ${projector ? 'text-xl' : 'text-sm'}`}>
-          Notice how smaller regret means staying closer to the single best analyst in hindsight (L*_T).
+          Notice how smaller regret means staying closer to the single best analyst in hindsight
+          (L*_T).
         </p>
       )}
     </div>

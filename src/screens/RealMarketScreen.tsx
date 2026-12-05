@@ -223,11 +223,8 @@ export function RealMarketScreen({ session, projector = false }: RealMarketScree
     const build = (id: 'bull' | 'bear' | 'trend') => {
       const xAt = (d: number) =>
         series.totalDays <= 0 ? padL : padL + (d / series.totalDays) * innerW;
-      const yAt = (prob: number) =>
-        padT + (weightH - padT - padB) - prob * (weightH - padT - padB);
-      const pts: string[] = [
-        `${xAt(0).toFixed(1)},${yAt(series.initialProbs[id]).toFixed(1)}`,
-      ];
+      const yAt = (prob: number) => padT + (weightH - padT - padB) - prob * (weightH - padT - padB);
+      const pts: string[] = [`${xAt(0).toFixed(1)},${yAt(series.initialProbs[id]).toFixed(1)}`];
       for (let i = 0; i < currentDay; i += 1) {
         const s = series.steps[i]!;
         pts.push(`${xAt(i + 1).toFixed(1)},${yAt(s.probsAfter[id]).toFixed(1)}`);
@@ -242,23 +239,17 @@ export function RealMarketScreen({ session, projector = false }: RealMarketScree
   }, [series, currentDay, innerW]);
 
   if (!series) {
-    return (
-      <div className="p-8 text-center text-[#9DA7B3]">
-        No price series loaded.
-      </div>
-    );
+    return <div className="p-8 text-center text-[#9DA7B3]">No price series loaded.</div>;
   }
 
   const currentStep = currentDay > 0 ? series.steps[currentDay - 1] : undefined;
-  const shownProbs =
-    currentStep
-      ? stage === 'predictions' || stage === 'move' || stage === 'losses'
-        ? currentStep.probsBefore
-        : currentStep.probsAfter
-      : series.initialProbs;
+  const shownProbs = currentStep
+    ? stage === 'predictions' || stage === 'move' || stage === 'losses'
+      ? currentStep.probsBefore
+      : currentStep.probsAfter
+    : series.initialProbs;
 
-  const showMoveAndLoss =
-    currentStep !== undefined && stage !== 'predictions';
+  const showMoveAndLoss = currentStep !== undefined && stage !== 'predictions';
 
   const minPrice = Math.min(...allCloses);
   const maxPrice = Math.max(...allCloses);
@@ -634,9 +625,7 @@ export function RealMarketScreen({ session, projector = false }: RealMarketScree
                   const pct = shownProbs[id] * 100;
                   const pred = currentStep?.predictions[id];
                   const right =
-                    showMoveAndLoss && currentStep
-                      ? currentStep.analystLosses[id] === 0
-                      : null;
+                    showMoveAndLoss && currentStep ? currentStep.analystLosses[id] === 0 : null;
 
                   return (
                     <div key={id} data-testid={`real-market-bar-${id}`}>
@@ -645,7 +634,9 @@ export function RealMarketScreen({ session, projector = false }: RealMarketScree
                           <span className={`font-mono text-2xl font-bold ${meta.textClass}`}>
                             {meta.symbol}
                           </span>
-                          <span className={`font-bold text-[#E6EDF3] ${projector ? 'text-2xl' : 'text-lg'}`}>
+                          <span
+                            className={`font-bold text-[#E6EDF3] ${projector ? 'text-2xl' : 'text-lg'}`}
+                          >
                             {meta.name}
                           </span>
                           {pred && (
@@ -681,9 +672,7 @@ export function RealMarketScreen({ session, projector = false }: RealMarketScree
                       <div className="h-8 w-full overflow-hidden rounded-lg border border-[#30363D] bg-[#0D1117]">
                         <motion.div
                           animate={{ width: `${Math.max(pct, 1)}%` }}
-                          transition={
-                            reduceMotion ? { duration: 0 } : { duration: 0.2 }
-                          }
+                          transition={reduceMotion ? { duration: 0 } : { duration: 0.2 }}
                           style={{ backgroundColor: meta.accentHex }}
                           className="h-full"
                         />
@@ -844,7 +833,9 @@ export function RealMarketScreen({ session, projector = false }: RealMarketScree
             </div>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wider text-[#9DA7B3]">Bound √((T/2) ln 3)</div>
+            <div className="text-xs uppercase tracking-wider text-[#9DA7B3]">
+              Bound √((T/2) ln 3)
+            </div>
             <div className="font-mono text-3xl font-bold tabular-nums text-[#D29922]">
               ≤ {formatFloat(series.bound, 2)}
             </div>

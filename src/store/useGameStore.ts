@@ -137,10 +137,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     if (next === prev) {
       return;
     }
-    const nextUi =
-      action.type === 'RESET_SESSION'
-        ? { ...DEFAULT_SYNCED_UI }
-        : get().syncedUi;
+    const nextUi = action.type === 'RESET_SESSION' ? { ...DEFAULT_SYNCED_UI } : get().syncedUi;
     set({ session: next, syncedUi: nextUi });
     persistSession(next);
     broadcastState(next, nextUi);

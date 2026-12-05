@@ -21,10 +21,6 @@ export function MathFormula({ latex, displayMode = false, className = '' }: Math
   }, [latex, displayMode]);
 
   return (
-    <span
-      className={className}
-      dangerouslySetInnerHTML={{ __html: html }}
-      aria-label={latex}
-    />
+    <span className={className} dangerouslySetInnerHTML={{ __html: html }} aria-label={latex} />
   );
 }

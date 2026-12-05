@@ -88,7 +88,9 @@ export function HedgeScreen({ session, projector = false }: HedgeScreenProps) {
           <span className="rounded-md bg-[#47380B] px-2.5 py-1 font-mono text-xs font-bold uppercase text-[#D29922]">
             {APP_TEXT.round3Title}
           </span>
-          <span className={`font-mono font-bold text-[#E6EDF3] ${projector ? 'text-2xl' : 'text-lg'}`}>
+          <span
+            className={`font-mono font-bold text-[#E6EDF3] ${projector ? 'text-2xl' : 'text-lg'}`}
+          >
             Day {dayDisplay} / {hedge.totalDays}
           </span>
         </div>
@@ -169,7 +171,9 @@ export function HedgeScreen({ session, projector = false }: HedgeScreenProps) {
                         <span className={`font-mono text-xl font-bold ${meta.textClass}`}>
                           {meta.symbol}
                         </span>
-                        <span className={`font-semibold text-[#E6EDF3] ${projector ? 'text-2xl' : 'text-base'}`}>
+                        <span
+                          className={`font-semibold text-[#E6EDF3] ${projector ? 'text-2xl' : 'text-base'}`}
+                        >
                           {meta.name}
                         </span>
                       </div>
@@ -183,9 +187,7 @@ export function HedgeScreen({ session, projector = false }: HedgeScreenProps) {
                         </span>
                         {latestRecord && Math.abs(delta) >= 0.05 && (
                           <span
-                            className={`text-xs ${
-                              delta > 0 ? 'text-[#00C46A]' : 'text-[#F85149]'
-                            }`}
+                            className={`text-xs ${delta > 0 ? 'text-[#00C46A]' : 'text-[#F85149]'}`}
                           >
                             ({delta > 0 ? '+' : ''}
                             {delta.toFixed(1)}%)
@@ -244,13 +246,17 @@ export function HedgeScreen({ session, projector = false }: HedgeScreenProps) {
         <div className="flex flex-wrap items-center gap-6">
           <div>
             <div className="text-xs uppercase tracking-wider text-[#9DA7B3]">Algorithm Loss L̂</div>
-            <div className={`font-mono font-bold tabular-nums text-[#E6EDF3] ${projector ? 'text-4xl' : 'text-2xl'}`}>
+            <div
+              className={`font-mono font-bold tabular-nums text-[#E6EDF3] ${projector ? 'text-4xl' : 'text-2xl'}`}
+            >
               {formatFloat(hedge.cumLoss, 2)}
             </div>
           </div>
           <div>
             <div className="text-xs uppercase tracking-wider text-[#9DA7B3]">Best Analyst L*</div>
-            <div className={`font-mono font-bold tabular-nums text-[#9DA7B3] ${projector ? 'text-4xl' : 'text-2xl'}`}>
+            <div
+              className={`font-mono font-bold tabular-nums text-[#9DA7B3] ${projector ? 'text-4xl' : 'text-2xl'}`}
+            >
               {formatFloat(bestLoss, 1)}
             </div>
           </div>
@@ -267,7 +273,9 @@ export function HedgeScreen({ session, projector = false }: HedgeScreenProps) {
           </div>
           <div>
             <div className="text-xs uppercase tracking-wider text-[#9DA7B3]">Bound</div>
-            <div className={`font-mono font-bold tabular-nums text-[#D29922] ${projector ? 'text-4xl' : 'text-2xl'}`}>
+            <div
+              className={`font-mono font-bold tabular-nums text-[#D29922] ${projector ? 'text-4xl' : 'text-2xl'}`}
+            >
               ≤ {formatFloat(hedge.bound, 2)}
             </div>
           </div>

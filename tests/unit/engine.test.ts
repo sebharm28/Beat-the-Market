@@ -217,7 +217,12 @@ describe('Minimax adversary', () => {
       return best;
     };
 
-    const actualMinRegret = bestTeamRegretAgainstMinimax(1, 0, { bull: 0, bear: 0, trend: 0 }, null);
+    const actualMinRegret = bestTeamRegretAgainstMinimax(
+      1,
+      0,
+      { bull: 0, bear: 0, trend: 0 },
+      null,
+    );
     expect(actualMinRegret).toBe(minimaxValTenths);
     expect(actualMinRegret).toBeGreaterThanOrEqual(9); // 0.9
   });

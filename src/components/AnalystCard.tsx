@@ -41,11 +41,7 @@ export function AnalystCard({
 
   return (
     <motion.div
-      animate={
-        isWrong && !reduceMotion
-          ? { x: [0, -6, 6, -4, 4, 0] }
-          : { x: 0 }
-      }
+      animate={isWrong && !reduceMotion ? { x: [0, -6, 6, -4, 4, 0] } : { x: 0 }}
       transition={{ duration: 0.35 }}
       onClick={onSelect}
       role={onSelect ? 'button' : undefined}
@@ -115,7 +111,9 @@ export function AnalystCard({
       <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5">
         {lossText !== null ? (
           <div className="flex items-baseline gap-2">
-            <span className={`text-[#9DA7B3] ${projector ? 'text-lg' : 'text-xs uppercase tracking-wider'}`}>
+            <span
+              className={`text-[#9DA7B3] ${projector ? 'text-lg' : 'text-xs uppercase tracking-wider'}`}
+            >
               Loss
             </span>
             <span
@@ -134,11 +132,7 @@ export function AnalystCard({
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono font-semibold ${
               projector ? 'text-lg' : 'text-xs'
-            } ${
-              isRight
-                ? 'bg-[#00C46A]/20 text-[#00C46A]'
-                : 'bg-[#F85149]/20 text-[#F85149]'
-            }`}
+            } ${isRight ? 'bg-[#00C46A]/20 text-[#00C46A]' : 'bg-[#F85149]/20 text-[#F85149]'}`}
           >
             {isRight ? (
               <>

@@ -48,10 +48,18 @@ describe('Real Market CSV parsing', () => {
   it('rejects invalid CSV files with clear error messages', () => {
     expect(() => parsePriceCsv('')).toThrow(/empty/i);
     expect(() => parsePriceCsv('date,price\n2026-01-01,100\n2026-01-02,101')).toThrow(/close/i);
-    expect(() => parsePriceCsv('date,close\n2026-02-30,100\n2026-03-01,101')).toThrow(/invalid date/i);
-    expect(() => parsePriceCsv('date,close\n2026-01-01,abc\n2026-01-02,101')).toThrow(/invalid close/i);
-    expect(() => parsePriceCsv('date,close\n2026-01-01,100\n2026-01-01,101')).toThrow(/duplicate date/i);
-    expect(() => parsePriceCsv('date,close\n2026-01-01,100\n2026-01-02,100')).toThrow(/no price changes/i);
+    expect(() => parsePriceCsv('date,close\n2026-02-30,100\n2026-03-01,101')).toThrow(
+      /invalid date/i,
+    );
+    expect(() => parsePriceCsv('date,close\n2026-01-01,abc\n2026-01-02,101')).toThrow(
+      /invalid close/i,
+    );
+    expect(() => parsePriceCsv('date,close\n2026-01-01,100\n2026-01-01,101')).toThrow(
+      /duplicate date/i,
+    );
+    expect(() => parsePriceCsv('date,close\n2026-01-01,100\n2026-01-02,100')).toThrow(
+      /no price changes/i,
+    );
   });
 });
 

@@ -122,9 +122,7 @@ export function DayScreen({ session, projector = false }: DayScreenProps) {
         <div className="flex flex-wrap items-center gap-3">
           <span
             className={`rounded-md px-2.5 py-1 font-mono text-xs font-bold uppercase ${
-              round === 1
-                ? 'bg-[#4A1A1E] text-[#F85149]'
-                : 'bg-[#0E3B2B] text-[#00C46A]'
+              round === 1 ? 'bg-[#4A1A1E] text-[#F85149]' : 'bg-[#0E3B2B] text-[#00C46A]'
             }`}
           >
             {round === 1 ? APP_TEXT.round1Title : APP_TEXT.round2Title}
@@ -154,7 +152,9 @@ export function DayScreen({ session, projector = false }: DayScreenProps) {
           <div className="hidden items-center gap-1.5 sm:flex" aria-label="Day progress">
             {Array.from({ length: session.config.daysPerRound }).map((_, idx) => {
               const d = idx + 1;
-              const done = d < session.currentDay || (d === session.currentDay && session.turnPhase === 'day-result');
+              const done =
+                d < session.currentDay ||
+                (d === session.currentDay && session.turnPhase === 'day-result');
               const active = d === session.currentDay;
               return (
                 <span
@@ -212,7 +212,11 @@ export function DayScreen({ session, projector = false }: DayScreenProps) {
                 prediction={predictions[id]}
                 runningLossTenths={teamRound.cumAnalystLossesTenths[id]}
                 outcome={outcome}
-                selected={!projector && session.turnPhase === 'place-chips' && session.selectedAnalyst === id}
+                selected={
+                  !projector &&
+                  session.turnPhase === 'place-chips' &&
+                  session.selectedAnalyst === id
+                }
                 onSelect={
                   !projector && session.turnPhase === 'place-chips'
                     ? () => dispatch({ type: 'SELECT_ANALYST', analyst: id })

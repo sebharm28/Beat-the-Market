@@ -19,7 +19,11 @@
     min-height: 100%;
     background-color: #0d1117;
     color: #e6edf3;
-    font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    font-family:
+      'IBM Plex Sans',
+      system-ui,
+      -apple-system,
+      sans-serif;
   }
 }
 

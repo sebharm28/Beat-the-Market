@@ -61,7 +61,10 @@ export function ChipBoard({
     setDragOverAnalyst(null);
     if (!interactive) return;
     const source = e.dataTransfer.getData('text/plain') as AnalystId | 'tray';
-    if (onMoveChip && (source === 'tray' || source === 'bull' || source === 'bear' || source === 'trend')) {
+    if (
+      onMoveChip &&
+      (source === 'tray' || source === 'bull' || source === 'bear' || source === 'trend')
+    ) {
       if (source !== target) {
         onMoveChip(source, target);
       }
@@ -115,9 +118,7 @@ export function ChipBoard({
           </div>
           <div className="flex min-h-[28px] flex-wrap items-center gap-2">
             {remaining === 0 ? (
-              <span className="font-mono text-xs text-[#00C46A]">
-                All 10 chips allocated
-              </span>
+              <span className="font-mono text-xs text-[#00C46A]">All 10 chips allocated</span>
             ) : (
               Array.from({ length: remaining }).map((_, idx) => (
                 <div
@@ -238,9 +239,7 @@ export function ChipBoard({
                       animate={{ scale: 1, opacity: 1 }}
                       transition={{ duration: 0.15 }}
                       draggable={interactive}
-                      onDragStart={(e) =>
-                        handleDragStart(e as unknown as DragEvent, id)
-                      }
+                      onDragStart={(e) => handleDragStart(e as unknown as DragEvent, id)}
                       onClick={(e) => e.stopPropagation()}
                       className={`h-6 w-6 rounded-full border border-black/40 font-mono text-[10px] font-bold flex items-center justify-center shadow ${meta.chipClass} ${
                         interactive ? 'cursor-grab active:cursor-grabbing' : ''
@@ -269,7 +268,7 @@ export function ChipBoard({
             >
               {validation.valid
                 ? 'Lock In 10 Chips (Enter)'
-                : validation.error ?? 'Place 10 chips to continue'}
+                : (validation.error ?? 'Place 10 chips to continue')}
             </button>
           ) : (
             <div className="rounded-xl border border-[#00C46A]/40 bg-[#00C46A]/10 px-4 py-3 text-center font-mono text-sm font-semibold text-[#00C46A]">

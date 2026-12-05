@@ -62,9 +62,7 @@ export function DebriefScreen({ session, projector = false }: DebriefScreenProps
           Question {current.number}
         </div>
         <h2
-          className={`font-bold leading-snug text-[#E6EDF3] ${
-            projector ? 'text-5xl' : 'text-3xl'
-          }`}
+          className={`font-bold leading-snug text-[#E6EDF3] ${projector ? 'text-5xl' : 'text-3xl'}`}
         >
           {current.question}
         </h2>

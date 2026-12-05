@@ -47,8 +47,7 @@ export function Scoreboard({ rows, totalDays, title, projector = false }: Scoreb
           </thead>
           <tbody className="divide-y divide-[#30363D]">
             {rows.map((row, idx) => {
-              const fmt = (v: number) =>
-                row.isAlgorithm ? formatFloat(v, 2) : formatFloat(v, 1);
+              const fmt = (v: number) => (row.isAlgorithm ? formatFloat(v, 2) : formatFloat(v, 1));
 
               return (
                 <tr
@@ -65,8 +64,7 @@ export function Scoreboard({ rows, totalDays, title, projector = false }: Scoreb
                   <td className="px-4 py-3.5 font-mono text-sm text-[#9DA7B3]">
                     {row.isWinner ? (
                       <span className="inline-flex items-center gap-1 font-bold text-[#00C46A]">
-                        <TrophyIcon className="h-4 w-4" />
-                        #{idx + 1}
+                        <TrophyIcon className="h-4 w-4" />#{idx + 1}
                       </span>
                     ) : (
                       `#${idx + 1}`
@@ -74,7 +72,9 @@ export function Scoreboard({ rows, totalDays, title, projector = false }: Scoreb
                   </td>
                   <td className="px-4 py-3.5">
                     <div className="flex items-center gap-2">
-                      <span className={`font-bold text-[#E6EDF3] ${projector ? 'text-2xl' : 'text-base'}`}>
+                      <span
+                        className={`font-bold text-[#E6EDF3] ${projector ? 'text-2xl' : 'text-base'}`}
+                      >
                         {row.name}
                       </span>
                       {row.isWinner && (

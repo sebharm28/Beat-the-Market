@@ -51,7 +51,10 @@ function buildGreedyReason(
   upRegret: number,
   downRegret: number,
 ): string {
-  const upChips = ANALYST_IDS.reduce((acc, id) => acc + (predictions[id] === 'up' ? chips[id] : 0), 0);
+  const upChips = ANALYST_IDS.reduce(
+    (acc, id) => acc + (predictions[id] === 'up' ? chips[id] : 0),
+    0,
+  );
   const downChips = 10 - upChips;
 
   if (upLoss !== downLoss) {
@@ -230,14 +233,8 @@ function solveMinimaxNormalized(
   const upT = dTrend + (trendPred === 'up' ? 0 : 10);
   const upMin = Math.min(upB, upR, upT);
   const subUp =
-    solveMinimaxNormalized(
-      remainingDays - 1,
-      'up',
-      upB - upMin,
-      upR - upMin,
-      upT - upMin,
-      mode,
-    ) - upMin;
+    solveMinimaxNormalized(remainingDays - 1, 'up', upB - upMin, upR - upMin, upT - upMin, mode) -
+    upMin;
 
   // Move 'down': bull=10, bear=0, trend=(trendPred==='down'?0:10)
   const downB = dBull + 10;
@@ -282,10 +279,7 @@ export function computeMinimaxValueTenths(totalDays: number, mode: AllocationMod
   return solveMinimaxNormalized(totalDays, null, 0, 0, 0, mode);
 }
 
-function forcedRegretAfterMove(
-  move: MarketMove,
-  ctx: TeamAiContext,
-): number {
+function forcedRegretAfterMove(move: MarketMove, ctx: TeamAiContext): number {
   const predictions = getAllPredictions(ctx.lastMarketMove);
   const losses = computeAnalystLossesTenths(predictions, move);
   const nextTeamLoss = ctx.cumTeamLossTenths + computeTeamLossTenths(ctx.chips, losses);

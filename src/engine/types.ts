@@ -139,14 +139,7 @@ export interface RealMarketSeriesResult {
 }
 
 export type ScreenId =
-  | 'setup'
-  | 'intro'
-  | 'day'
-  | 'round-summary'
-  | 'hedge'
-  | 'real-market'
-  | 'debrief'
-  | 'end';
+  'setup' | 'intro' | 'day' | 'round-summary' | 'hedge' | 'real-market' | 'debrief' | 'end';
 
 export type TurnPhase = 'place-chips' | 'market-move' | 'day-result';
 

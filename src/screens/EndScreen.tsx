@@ -36,8 +36,7 @@ export function EndScreen({ session, projector = false }: EndScreenProps) {
   const defaultTab: RoundNumber = session.config.enableRound3 && r3Rows.length > 0 ? 3 : 2;
   const [activeTab, setActiveTab] = useState<RoundNumber>(defaultTab);
 
-  const shownRows =
-    activeTab === 1 ? r1Rows : activeTab === 2 ? r2Rows : r3Rows;
+  const shownRows = activeTab === 1 ? r1Rows : activeTab === 2 ? r2Rows : r3Rows;
 
   const handleExportJson = () => {
     const payload = exportSessionJson(session);
@@ -144,11 +143,7 @@ export function EndScreen({ session, projector = false }: EndScreenProps) {
         ))}
       </div>
 
-      <Scoreboard
-        rows={shownRows}
-        totalDays={session.config.daysPerRound}
-        projector={projector}
-      />
+      <Scoreboard rows={shownRows} totalDays={session.config.daysPerRound} projector={projector} />
 
       <div className="rounded-xl border border-[#30363D] bg-[#161B22] p-5 text-sm text-[#9DA7B3]">
         <strong className="text-[#E6EDF3]">Takeaway:</strong> Deterministic play lets an adaptive

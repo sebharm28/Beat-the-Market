@@ -509,10 +509,7 @@ export function ConsoleRoute() {
           onClose={() => setNotesOpen(false)}
         />
       )}
-      <ShortcutHelpModal
-        open={shortcutHelpOpen}
-        onClose={() => setShortcutHelpOpen(false)}
-      />
+      <ShortcutHelpModal open={shortcutHelpOpen} onClose={() => setShortcutHelpOpen(false)} />
       <ScoreboardOverlay
         session={session}
         open={syncedUi.scoreboardOverlayOpen}

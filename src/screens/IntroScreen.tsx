@@ -84,36 +84,25 @@ export function IntroScreen({ session, projector = false }: IntroScreenProps) {
           </h1>
         </div>
         <div className="rounded-lg border border-[#30363D] bg-[#161B22] px-4 py-2 font-mono text-sm text-[#9DA7B3]">
-          Goal: minimize regret{' '}
-          <span className="font-bold text-[#E6EDF3]">R_T = L̂_T − L*_T</span>
+          Goal: minimize regret <span className="font-bold text-[#E6EDF3]">R_T = L̂_T − L*_T</span>
         </div>
       </div>
 
       {/* Three analyst cards */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {ANALYST_IDS.map((id) => (
-          <AnalystCard
-            key={id}
-            analystId={id}
-            prediction={predictions[id]}
-            projector={projector}
-          />
+          <AnalystCard key={id} analystId={id} prediction={predictions[id]} projector={projector} />
         ))}
       </div>
 
       {/* Three steps of a trading day */}
       <div className="rounded-2xl border border-[#30363D] bg-[#161B22] p-6">
-        <h2
-          className={`mb-4 font-bold text-[#E6EDF3] ${projector ? 'text-3xl' : 'text-xl'}`}
-        >
+        <h2 className={`mb-4 font-bold text-[#E6EDF3] ${projector ? 'text-3xl' : 'text-xl'}`}>
           Every Trading Day (3 Steps)
         </h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {APP_TEXT.daySteps.map((step) => (
-            <div
-              key={step.num}
-              className="rounded-xl border border-[#30363D] bg-[#0D1117] p-4"
-            >
+            <div key={step.num} className="rounded-xl border border-[#30363D] bg-[#0D1117] p-4">
               <div className="mb-2 flex items-center gap-3">
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#00C46A] font-mono text-sm font-bold text-[#0D1117]">
                   {step.num}
@@ -122,9 +111,7 @@ export function IntroScreen({ session, projector = false }: IntroScreenProps) {
                   {step.title}
                 </h3>
               </div>
-              <p className={`text-[#9DA7B3] ${projector ? 'text-xl' : 'text-sm'}`}>
-                {step.detail}
-              </p>
+              <p className={`text-[#9DA7B3] ${projector ? 'text-xl' : 'text-sm'}`}>{step.detail}</p>
             </div>
           ))}
         </div>

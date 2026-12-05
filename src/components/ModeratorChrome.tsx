@@ -110,8 +110,7 @@ export function ScoreboardOverlay({
 
   if (!open) return null;
 
-  const activeRound =
-    selectedRound === 3 && !session.config.enableRound3 ? 2 : selectedRound;
+  const activeRound = selectedRound === 3 && !session.config.enableRound3 ? 2 : selectedRound;
   const rows = getScoreboardRows(session, activeRound);
 
   return (
@@ -128,22 +127,20 @@ export function ScoreboardOverlay({
             <h2 className="text-2xl font-bold text-[#E6EDF3]">Live Scoreboard</h2>
             {!projector && (
               <div className="flex gap-1 rounded-lg border border-[#30363D] bg-[#161B22] p-1">
-                {([1, 2, ...(session.config.enableRound3 ? [3] : [])] as RoundNumber[]).map(
-                  (r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      onClick={() => setSelectedRound(r)}
-                      className={`rounded-md px-3 py-1 text-xs font-semibold ${
-                        activeRound === r
-                          ? 'bg-[#00C46A] text-[#0D1117]'
-                          : 'text-[#9DA7B3] hover:text-[#E6EDF3]'
-                      }`}
-                    >
-                      Round {r}
-                    </button>
-                  ),
-                )}
+                {([1, 2, ...(session.config.enableRound3 ? [3] : [])] as RoundNumber[]).map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => setSelectedRound(r)}
+                    className={`rounded-md px-3 py-1 text-xs font-semibold ${
+                      activeRound === r
+                        ? 'bg-[#00C46A] text-[#0D1117]'
+                        : 'text-[#9DA7B3] hover:text-[#E6EDF3]'
+                    }`}
+                  >
+                    Round {r}
+                  </button>
+                ))}
               </div>
             )}
           </div>
@@ -158,11 +155,7 @@ export function ScoreboardOverlay({
           )}
         </div>
 
-        <Scoreboard
-          rows={rows}
-          totalDays={session.config.daysPerRound}
-          projector={projector}
-        />
+        <Scoreboard rows={rows} totalDays={session.config.daysPerRound} projector={projector} />
       </div>
     </div>
   );

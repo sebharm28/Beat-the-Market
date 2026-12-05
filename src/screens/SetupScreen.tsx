@@ -52,8 +52,7 @@ export function SetupScreen({ session, projector = false }: SetupScreenProps) {
 
   const { config, instruments } = session;
   const hasMixedModes =
-    config.teams.length > 1 &&
-    new Set(config.teams.map((t) => t.marketMode)).size > 1;
+    config.teams.length > 1 && new Set(config.teams.map((t) => t.marketMode)).size > 1;
 
   const updateTeam = (index: number, patch: { name?: string; marketMode?: MarketMode }) => {
     const next = config.teams.map((t, i) => (i === index ? { ...t, ...patch } : t));
@@ -152,9 +151,7 @@ export function SetupScreen({ session, projector = false }: SetupScreenProps) {
     <div className="mx-auto max-w-6xl space-y-6 pb-8" data-testid="setup-screen">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#30363D] pb-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-[#E6EDF3]">
-            Session Setup
-          </h1>
+          <h1 className="text-3xl font-bold tracking-tight text-[#E6EDF3]">Session Setup</h1>
           <p className="mt-1 text-sm text-[#9DA7B3]">
             Configure teams, rounds, adversary strategies, and optional Real Market price data.
           </p>
@@ -478,7 +475,8 @@ export function SetupScreen({ session, projector = false }: SetupScreenProps) {
               </h2>
               <p className="text-xs text-[#9DA7B3]">
                 Upload CSV files with <code className="font-mono">date</code> and{' '}
-                <code className="font-mono">close</code> columns (YYYY-MM-DD or &quot;Dec 4, 2026&quot;). Built-in synthetic samples are preloaded.
+                <code className="font-mono">close</code> columns (YYYY-MM-DD or &quot;Dec 4,
+                2026&quot;). Built-in synthetic samples are preloaded.
               </p>
             </div>
             <button
